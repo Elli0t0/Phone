@@ -164,6 +164,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keypad page now uses the same dark-mode background as the other pages (it was a lighter gray).
 
+## [0.3.4] - 2026-11-28
+
+- Duplicates: contacts with the same number but different names are reported again (merged groups are no longer hidden forever) and the scan reruns when contacts change. Lower battery use: the contacts observer is debounced and queries off the main thread.
+
 ## [0.3.3] - 2026-11-27
 
 - Recents now updates contact names immediately after renames and merges (the contact index observes Contacts changes and refreshes the call log); Contact Detail now uses the same primary display name as Contacts and Recents; merged-contact renames clear leftover structured name parts.

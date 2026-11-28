@@ -35,13 +35,18 @@ import io.github.elli0t0.phone.data.favorites.ContactSimDao
 import io.github.elli0t0.phone.data.favorites.FavoritesDao
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 
@@ -60,11 +65,13 @@ class AndroidContactsRepository(
     // gets the last value instantly. The ContentObserver stays registered
     // for the app's lifetime, so the cache is refreshed on any contacts
     // change and the provider is never re-queried on a tab switch.
+    // The observer only signals: the query is debounced and runs on
+    // IO, so a sync burst re-queries once instead of re-querying all
+    // contacts and phones on the main thread per notification.
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     private val contactsFlow: StateFlow<List<ContactSummary>> = callbackFlow {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean, uri: Uri?) {
-                trySend(queryContactsSummaries(contentResolver))
-            }
+            override fun onChange(selfChange: Boolean, uri: Uri?) { trySend(false) }
         }
 
         try {
@@ -77,15 +84,18 @@ class AndroidContactsRepository(
             // Permission denied or revoked while registering
         }
 
-        // Initial emission
-        trySend(queryContactsSummaries(contentResolver))
+        trySend(true) // initial load: no debounce
 
         awaitClose {
             try {
                 contentResolver.unregisterContentObserver(observer)
             } catch (e: Exception) { Log.w("Phone", "AndroidContactsRepository.onChange", e) }
         }
-    }.flowOn(Dispatchers.IO)
+    }
+        .conflate()
+        .debounce { isInitial -> if (isInitial) 0L else 500L }
+        .mapLatest { queryContactsSummaries(contentResolver) }
+        .flowOn(Dispatchers.IO)
         .stateIn(scope, SharingStarted.Lazily, emptyList())
 
     override fun getContactsFlow(): Flow<List<ContactSummary>> = contactsFlow
