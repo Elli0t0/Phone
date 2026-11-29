@@ -4,7 +4,7 @@ An open-source Android dialer and contacts application with a clean, modern visu
 
 ## Project Status
 
-**Version**: `0.3.4`
+**Version**: `0.3.5`
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.
 
@@ -119,3 +119,13 @@ Permissions are handled gracefully at runtime with comprehensive state represent
 - **Number matching**: Two numbers sharing the last 10 digits are treated as the same number (trailing-digit match). This is what makes local, national, and international formats match, but it can theoretically collide for distinct numbers with identical trailing digits.
 - **No sync or backup**: Contacts live in the device Contacts provider; there is no cloud sync. App settings (DataStore) and favorites (Room) are local and survive app updates, but are not backed up by the app itself.
 - **R8 mapping**: Release builds are minified. `mapping.txt` is published as a workflow artifact (`Phone-mapping`), not in the public Release — keep it if you need to deobfuscate crash stack traces.
+
+## License and credits
+
+Phone is licensed under the GNU General Public License v3.0 or later (see LICENSE).
+
+Third-party libraries it uses:
+- Kadb (Apache-2.0) — ADB client for wireless pairing and shell access
+- spake2-java (GPL-3.0-or-later) — SPAKE2 authentication for wireless pairing, used through Kadb
+- Bouncy Castle (Bouncy Castle Licence) — cryptography, used through Kadb
+- AndroidX libraries, Coil, Haze, Backdrop (Apache-2.0)

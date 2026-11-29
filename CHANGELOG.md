@@ -164,6 +164,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keypad page now uses the same dark-mode background as the other pages (it was a lighter gray).
 
+## [0.3.5] - 2026-11-29
+
+- Relicensed under GPL-3.0-or-later (LICENSE replaced; README gains a License and credits section). The app ships a GPL-3.0 library through its ADB pairing dependency, so the project license now matches what is distributed. No app behavior changed.
+
 ## [0.3.4] - 2026-11-28
 
 - Duplicates: contacts with the same number but different names are reported again (merged groups are no longer hidden forever) and the scan reruns when contacts change. Lower battery use: the contacts observer is debounced and queries off the main thread.
