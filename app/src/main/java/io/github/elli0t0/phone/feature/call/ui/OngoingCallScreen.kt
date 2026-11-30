@@ -429,10 +429,11 @@ fun OngoingCallScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         // Buttons from the setting, in order, 3 per row.
-                        // Bluetooth still hides when no device is available.
-                        val visibleButtons = LocalAppSettings.current.ongoingCallButtons.filter { button ->
-                            button != OngoingCallButton.BLUETOOTH || isBluetoothAvailable
-                        }
+                        // Bluetooth stays in the grid when no device is
+                        // available, dimmed (disabled) instead of hidden,
+                        // so the grid does not reflow when a device
+                        // connects mid-call.
+                        val visibleButtons = LocalAppSettings.current.ongoingCallButtons
                         // Grid alignment: spread across the row (default),
                         // or clustered at the center / start / end.
                         val gridArrangement = when (LocalAppSettings.current.controlGridAlignment) {
@@ -484,6 +485,8 @@ fun OngoingCallScreen(
                                             onClick = onBluetoothToggle,
                                             testTag = "bluetooth_button",
                                             tilt = tilt,
+                                            isEnabled = isBluetoothAvailable,
+                                            minimalActiveCircle = true,
                                         )
                                         OngoingCallButton.KEYPAD -> InCallControlButton(
                                             iconRes = R.drawable.ic_dialpad,
@@ -516,6 +519,7 @@ fun OngoingCallScreen(
                                             onClick = onRecordToggle,
                                             testTag = "record_button",
                                             tilt = tilt,
+                                            minimalActiveIconTint = Color(0xFFFF6B6B),
                                         )
                                     }
                                 }
@@ -572,7 +576,17 @@ private fun InCallControlButton(
     onClick: () -> Unit,
     testTag: String,
     modifier: Modifier = Modifier,
-    tilt: State<Offset>? = null
+    tilt: State<Offset>? = null,
+    // Disabled: the normal light color at 45% alpha, never black.
+    // minimalActiveCircle: in Minimal there is no circle, so an active
+    // black icon sits on the bare background — invisible on dark
+    // gradients. Opted-in buttons draw the same white active circle
+    // the flat branch draws. minimalActiveIconTint: in Minimal, an
+    // active icon tinted this fixed color instead of black (the
+    // record dot is light red while recording).
+    isEnabled: Boolean = true,
+    minimalActiveCircle: Boolean = false,
+    minimalActiveIconTint: Color? = null
 ) {
     val controlSource = remember { MutableInteractionSource() }
     val lightHaptic = rememberLightHaptic()
@@ -593,6 +607,7 @@ private fun InCallControlButton(
     // floats directly over the call background, incoming and
     // outgoing alike.
     val controlBackground = when {
+        minimal && isActive && minimalActiveCircle -> Modifier.background(InCallControlActive, CircleShape)
         minimal -> Modifier
         glassCallScreens -> Modifier.liquidGlass(
             shape = CircleShape,
@@ -623,7 +638,8 @@ private fun InCallControlButton(
                 )
                 .clickable(
                     interactionSource = controlSource,
-                    indication = if (minimal || glassCallScreens) null else ripple()
+                    indication = if (minimal || glassCallScreens) null else ripple(),
+                    enabled = isEnabled
                 ) {
                     if (!glassCallScreens) lightHaptic()
                     onClick()
@@ -637,7 +653,10 @@ private fun InCallControlButton(
                 // The call background is always dark/colored, so in
                 // Minimal the icon is white; an active control keeps
                 // the same dark content tint as the other modes.
+                // Disabled is white at 45% alpha, never black.
                 tint = when {
+                    !isEnabled -> Color.White.copy(alpha = 0.45f)
+                    minimal && isActive && minimalActiveIconTint != null -> minimalActiveIconTint
                     minimal && isActive -> InCallControlActiveContent
                     minimal -> Color.White
                     isActive -> InCallControlActiveContent
@@ -649,7 +668,7 @@ private fun InCallControlButton(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = PhoneDimens.ongoingControlLabelSize),
-            color = Color.White.copy(alpha = 0.8f)
+            color = if (isEnabled) Color.White.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.45f)
         )
     }
 }

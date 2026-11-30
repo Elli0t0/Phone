@@ -164,6 +164,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keypad page now uses the same dark-mode background as the other pages (it was a lighter gray).
 
+## [0.3.6] - 2026-11-30
+
+- Minimal keypad: the "N more…" row now shows every match (the old 8-match cap hid the rest past the eighth). Same shared logic and expand state as normal mode: count is total - 3, expanding shows all matches, hidden at 3 or fewer, reset when the number is cleared.
+- Empty keypad + green call button now fills the last dialed (outgoing) number from the call log instead of doing nothing; tap call again to dial. No outgoing call, no call-log permission, or a blank/private number does nothing. Same setter as typing, so the contact search updates.
+- In-call buttons: Bluetooth and Stop-rec stay visible on every background. In Minimal, an active Bluetooth button gets the same white active circle as the other modes (it was a black icon on the bare dark gradient); while recording, the dot is light red instead of black, and white when not recording. Bluetooth no longer vanishes when no device is available — it stays in the grid, dimmed white at 45% alpha, so the grid does not reflow when a device connects mid-call. Mute, Speaker, Keypad and Hold are unchanged.
+
 ## [0.3.5] - 2026-11-29
 
 - Relicensed under GPL-3.0-or-later (LICENSE replaced; README gains a License and credits section). The app ships a GPL-3.0 library through its ADB pairing dependency, so the project license now matches what is distributed. No app behavior changed.

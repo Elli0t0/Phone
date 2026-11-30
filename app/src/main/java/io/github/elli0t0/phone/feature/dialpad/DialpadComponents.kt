@@ -356,8 +356,11 @@ fun DialpadSuggestionChips(
 ) {
     val spacing = LocalSpacing.current
     var expanded by remember(dialedDigits) { mutableStateOf(false) }
-    val capped = contacts.take(8)
-    val visible = if (expanded) capped else capped.take(3)
+    // No cap: the count is total - 3 and expanding shows every
+    // match (the old take(8) hid matches past the eighth, so a broad
+    // prefix left the rest unreachable). Shared by Minimal and normal
+    // mode: one logic, one state, no fork.
+    val visible = if (expanded) contacts else contacts.take(3)
     val suggestionRows: @Composable () -> Unit = {
         visible.forEach { contact ->
             DialpadSuggestionRow(
@@ -380,7 +383,7 @@ fun DialpadSuggestionChips(
         } else {
             suggestionRows()
         }
-        if (capped.size > 3) {
+        if (contacts.size > 3) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -395,7 +398,7 @@ fun DialpadSuggestionChips(
                     } else {
                         stringResource(
                             id = R.string.dialpad_more_matches,
-                            capped.size - 3
+                            contacts.size - 3
                         )
                     },
                     style = MaterialTheme.typography.labelLarge,

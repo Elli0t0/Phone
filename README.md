@@ -4,7 +4,7 @@ An open-source Android dialer and contacts application with a clean, modern visu
 
 ## Project Status
 
-**Version**: `0.3.5`
+**Version**: `0.3.6`
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.
 

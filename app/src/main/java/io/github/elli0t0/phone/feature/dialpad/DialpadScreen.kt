@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.CallLog
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 import android.widget.Toast
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.elli0t0.phone.core.design.GlassDropdownMenu
+import io.github.elli0t0.phone.core.permissions.CallLogPermissions
 import io.github.elli0t0.phone.core.design.GlassMenuItem
 import io.github.elli0t0.phone.core.design.ConfirmCallSheet
 import io.github.elli0t0.phone.core.design.PendingCall
@@ -74,7 +76,9 @@ import io.github.elli0t0.phone.core.telecom.CallManager
 import io.github.elli0t0.phone.data.settings.model.AppBackground
 import io.github.elli0t0.phone.data.settings.model.ThemeMode
 import io.github.elli0t0.phone.feature.setup.SetupWarningCard
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun DialpadScreen(
@@ -154,6 +158,37 @@ fun DialpadScreen(
     var replaceDialogDigit by remember { androidx.compose.runtime.mutableStateOf<Char?>(null) }
     var replaceDialogExisting by remember { androidx.compose.runtime.mutableStateOf("") }
     var replaceDialogTyped by remember { androidx.compose.runtime.mutableStateOf("") }
+
+    // Empty keypad + green call button: fill the last dialed
+    // (outgoing) number instead of dialing nothing; the user taps
+    // call again to dial it. The number goes through the same setter
+    // typing uses (onExternalDialNumber -> setRawNumber), so the
+    // contact search updates and the number lands whole, cursor at
+    // the end. No outgoing call, no permission, or a blank/private
+    // number: do nothing.
+    fun recallLastOutgoingNumber() {
+        coroutineScope.launch(Dispatchers.IO) {
+            if (!CallLogPermissions.hasReadPermission(context)) return@launch
+            val last = runCatching {
+                context.contentResolver.query(
+                    CallLog.Calls.CONTENT_URI,
+                    arrayOf(CallLog.Calls.NUMBER),
+                    "${CallLog.Calls.TYPE}=${CallLog.Calls.OUTGOING_TYPE}",
+                    null,
+                    "date DESC LIMIT 1"
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }
+            }.getOrNull()
+            val number = last?.trim()?.takeIf {
+                it.isNotBlank() && it.any { ch -> ch.isDigit() } &&
+                    it != "-1" && it != "-2"
+            }
+            if (number != null) {
+                withContext(Dispatchers.Main) { viewModel.onExternalDialNumber(number) }
+            }
+        }
+    }
 
     fun dialNumber(number: String, lookupKey: String? = null) {
         if (PhoneNumberUtils.isEmergencyNumber(PhoneNumberFormatter.normalizeDigits(number))) {
@@ -572,6 +607,10 @@ fun DialpadScreen(
                     } else {
                         callPermissionLauncher.launch(Manifest.permission.CALL_PHONE)
                     }
+                } else {
+                    // Empty keypad: bring back the last dialed number.
+                    lightHaptic()
+                    recallLastOutgoingNumber()
                 }
             }
         )
