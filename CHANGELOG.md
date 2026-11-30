@@ -164,6 +164,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keypad page now uses the same dark-mode background as the other pages (it was a lighter gray).
 
+## [0.3.7] - 2026-11-30
+
+- Minimal keypad: the "N more…" row is replaced by a scrollable suggestions list of all matches (the area was too short for 3 rows + the row, so the row got ~0dp). Same rows as before, the 4th row peeks at the bottom edge, the bottom edge fades while more is below (no fade, no scroll at 3 or fewer matches), and the list scrolls back to the top on every keystroke. Normal mode is unchanged, including its "N more…" / "Show less" row.
+- Matching contacts cap raised from 10 to 50 in the ViewModel, for both modes; normal mode's count and expanded list now reflect the larger number, and the expanded list already scrolls.
+
 ## [0.3.6] - 2026-11-30
 
 - Minimal keypad: the "N more…" row now shows every match (the old 8-match cap hid the rest past the eighth). Same shared logic and expand state as normal mode: count is total - 3, expanding shows all matches, hidden at 3 or fewer, reset when the number is cleared.

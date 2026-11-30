@@ -208,7 +208,7 @@ class DialpadViewModel(
 
     private fun updateMatchingContacts(query: String) {
         val matches = if (query.isNotBlank()) {
-            T9SearchHelper.filter(allContactsCache, query).take(10)
+            T9SearchHelper.filter(allContactsCache, query).take(50)
         } else {
             emptyList()
         }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -71,6 +72,8 @@ import io.github.elli0t0.phone.data.settings.model.KeypadStyle
 import io.github.elli0t0.phone.core.design.LiquidGlassPill
 import io.github.elli0t0.phone.core.design.LiquidGlassPillShape
 import io.github.elli0t0.phone.core.design.LocalAppSettings
+import io.github.elli0t0.phone.core.design.LocalMinimal
+import io.github.elli0t0.phone.core.design.scrollEdgeFade
 import io.github.elli0t0.phone.core.design.glassPress
 import io.github.elli0t0.phone.core.design.isDarkGlassTheme
 import io.github.elli0t0.phone.core.design.liquidGlass
@@ -354,12 +357,25 @@ fun DialpadSuggestionChips(
     modifier: Modifier = Modifier,
     contactCounts: Map<Long, Int> = emptyMap()
 ) {
+    // Minimal: the suggestions area is too short for 3 rows + the
+    // more row, so the row got ~0dp and was invisible. Minimal gets a
+    // scrollable list of all matches instead — no more row, no
+    // expanded state. Normal mode below is untouched.
+    if (LocalMinimal.current) {
+        MinimalDialpadSuggestionList(
+            contacts = contacts,
+            dialedDigits = dialedDigits,
+            onSelect = onSelect,
+            contactCounts = contactCounts,
+            modifier = modifier
+        )
+        return
+    }
     val spacing = LocalSpacing.current
     var expanded by remember(dialedDigits) { mutableStateOf(false) }
     // No cap: the count is total - 3 and expanding shows every
     // match (the old take(8) hid matches past the eighth, so a broad
-    // prefix left the rest unreachable). Shared by Minimal and normal
-    // mode: one logic, one state, no fork.
+    // prefix left the rest unreachable).
     val visible = if (expanded) contacts else contacts.take(3)
     val suggestionRows: @Composable () -> Unit = {
         visible.forEach { contact ->
@@ -405,6 +421,46 @@ fun DialpadSuggestionChips(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
+        }
+    }
+}
+
+/**
+ * Minimal suggestions: every match in one vertically scrollable list
+ * filling the suggestions area. No "N more…" row and no expanded
+ * state — the list needs no extra row and works in any height. The
+ * 4th row peeks at the bottom edge when the list is taller than the
+ * area (nothing snaps or pads it away); the bottom edge fades while
+ * more content is below, and with 3 or fewer matches there is no
+ * fade and no scroll because everything fits. Scrolls back to the top
+ * whenever the dialed digits change, so the best match is first.
+ * Rows are the same DialpadSuggestionRow as normal mode, so a scroll
+ * gesture never triggers a tap.
+ */
+@Composable
+private fun MinimalDialpadSuggestionList(
+    contacts: List<ContactSummary>,
+    dialedDigits: String,
+    onSelect: (ContactSummary) -> Unit,
+    contactCounts: Map<Long, Int>,
+    modifier: Modifier = Modifier
+) {
+    val scrollState = rememberScrollState()
+    LaunchedEffect(dialedDigits) { scrollState.scrollTo(0) }
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .verticalScroll(scrollState)
+            .scrollEdgeFade(scrollState)
+            .testTag("dialpad_suggestion_chips")
+    ) {
+        contacts.forEach { contact ->
+            DialpadSuggestionRow(
+                contact = contact,
+                dialedDigits = dialedDigits,
+                count = contactCounts[contact.id] ?: 1,
+                onClick = { onSelect(contact) }
+            )
         }
     }
 }
