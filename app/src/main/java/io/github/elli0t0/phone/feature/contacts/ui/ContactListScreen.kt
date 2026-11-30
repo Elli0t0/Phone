@@ -72,6 +72,7 @@ import io.github.elli0t0.phone.data.contacts.model.ContactSummary
 import io.github.elli0t0.phone.data.contacts.model.DuplicateGroup
 import io.github.elli0t0.phone.feature.contacts.ContactsUiState
 
+import io.github.elli0t0.phone.core.design.scrollEdgeFade
 import io.github.elli0t0.phone.navigation.StatusBarGradientScrim
 import io.github.elli0t0.phone.navigation.FloatingActionsPill
 import io.github.elli0t0.phone.navigation.PageHeaderItem
@@ -489,6 +490,7 @@ private fun ContactsContent(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
+                .then(if (searchVisible) Modifier.scrollEdgeFade(listState, fadeHeight = 24.dp, bottom = false) else Modifier)
                 .then(if (minimal) Modifier.imePadding() else Modifier)
                 .padding(horizontal = spacing.screenHorizontalPadding)
                 .testTag("contacts_lazy_column"),
@@ -511,7 +513,7 @@ private fun ContactsContent(
             // Minimal (0.18.10): the duplicates card comes FIRST,
             // above the header; otherwise the header comes first.
             val showDuplicatesCard = uiState.showDuplicatesCard &&
-                uiState.searchQuery.isEmpty()
+                uiState.searchQuery.isEmpty() && !searchVisible
             if (minimal && showDuplicatesCard) {
                 item(key = "duplicates_card") {
                     DuplicatesCard(
@@ -538,7 +540,7 @@ private fun ContactsContent(
             // centered title instead of the pills.
             // Minimal: the large title hides while searching, so the
             // results start at the top instead of under the header.
-            if (!minimal || uiState.searchQuery.isEmpty()) {
+            if (!minimal || (!searchVisible && uiState.searchQuery.isEmpty())) {
                 item(key = "contacts_header") {
                     PageHeaderItem(
                         title = stringResource(id = R.string.tab_contacts),
@@ -717,11 +719,15 @@ private fun ContactsContent(
         // Status-bar gradient only (no title, no hairline, no band):
         // keeps the status icons readable over scrolling rows, shown
         // only while the floating pill is visible. The pill below
-        // draws above it at the top-right.
-        StatusBarGradientScrim(
-            listState = listState,
-            modifier = Modifier.align(Alignment.TopStart)
-        )
+        // draws above it at the top-right. Hidden while searching:
+        // the search bar already covers the status bar, and the solid
+        // Minimal scrim would paint an opaque band under it.
+        if (!searchVisible) {
+            StatusBarGradientScrim(
+                listState = listState,
+                modifier = Modifier.align(Alignment.TopStart)
+            )
+        }
         // Floating actions pill: Groups + header buttons, overlaid
         // at the top-right once the header has scrolled off. No
         // title, no full-width band — just the buttons. Hidden

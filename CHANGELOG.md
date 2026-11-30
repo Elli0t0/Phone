@@ -164,6 +164,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keypad page now uses the same dark-mode background as the other pages (it was a lighter gray).
 
+## [0.3.8] - 2026-11-30
+
+- Minimal Contacts: opening search now hides the tall title header and the duplicates card at once (was: header stayed until a query was typed, pushing everything ~125dp down and doubling the search icon).
+- Contacts search (both modes): the status-bar scrim no longer paints an opaque band under the search bar while searching, and the list's top edge fades while searching instead of slicing rows mid-text.
+- All three-dot menus unified on GlassMenu (both modes): compact custom item rows (44dp min, 18dp/8dp padding, sizes in PhoneDimens), menu min width 132dp. The Recents header menu now uses GlassDropdownMenu instead of its custom Popup. Keypad menu 132x44dp, Recents menu 132x88dp.
+- Minimal Recents: the selected-row highlight now spans the full card width with the card's rounded corners (header row only — expanded details stay unhighlighted), matching Contacts.
+- Minimal: the selection check is visible again — dark on the white circle in dark mode, white on the black circle in light mode (was white-on-white). Audit found no other white-on-primary icon in Minimal.
+
 ## [0.3.7] - 2026-11-30
 
 - Minimal keypad: the "N more…" row is replaced by a scrollable suggestions list of all matches (the area was too short for 3 rows + the row, so the row got ~0dp). Same rows as before, the 4th row peeks at the bottom edge, the bottom edge fades while more is below (no fade, no scroll at 3 or fewer matches), and the list scrolls back to the top on every keystroke. Normal mode is unchanged, including its "N more…" / "Show less" row.

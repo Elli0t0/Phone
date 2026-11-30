@@ -7,9 +7,6 @@ import android.telephony.PhoneNumberUtils
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,7 +38,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -66,10 +62,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -80,7 +73,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
@@ -93,11 +85,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.elli0t0.phone.LocalAppSnackbarHostState
@@ -107,13 +96,11 @@ import io.github.elli0t0.phone.PhoneApplication
 import io.github.elli0t0.phone.R
 import io.github.elli0t0.phone.core.design.LocalAppSettings
 import io.github.elli0t0.phone.core.design.LocalSpacing
-import io.github.elli0t0.phone.core.design.LiquidGlassPopupSurface
 import io.github.elli0t0.phone.core.design.Motion
 import io.github.elli0t0.phone.data.calllog.util.CallLogGroupingHelper
 import io.github.elli0t0.phone.data.recordings.RecordingEntity
 import io.github.elli0t0.phone.data.recordings.RecordingMatcher
 import io.github.elli0t0.phone.data.recordings.RecordingQuickPlayer
-import io.github.elli0t0.phone.data.settings.model.AnimationOption
 import io.github.elli0t0.phone.data.settings.model.HeaderSize
 import io.github.elli0t0.phone.core.design.PhoneDimens
 import io.github.elli0t0.phone.core.design.dialogEnter
@@ -643,26 +630,15 @@ fun RecentsScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    // Overflow menu: a glass popup anchored under the
-                    // three-dots button with a small gap, scaling in
-                    // from the top-right with a spring. A Popup draws
-                    // above the list, so it never overlaps the first
-                    // row or the header.
-                    //
-                    // The menu state lives HERE, inside headerActions,
-                    // not hoisted: the lambda renders twice (header row
-                    // and floating pill), and a shared menuExpanded
-                    // showed the popup from both instances at once —
-                    // the stale one landing over the title. Each
-                    // instance now owns its own menu and its own
-                    // anchor height, so only the visible button's
-                    // popup can show, directly under that button.
+                    // Overflow menu through the shared GlassDropdownMenu,
+                    // like every other menu. The menu state lives HERE,
+                    // inside headerActions, not hoisted: the lambda
+                    // renders twice (header row and floating pill), and
+                    // a shared menuExpanded showed the menu from both
+                    // instances at once. Each instance now owns its own
+                    // menu, so only the visible button's menu can show.
                     var menuExpanded by remember { mutableStateOf(false) }
-                    var menuAnchorHeightPx by remember { mutableStateOf(0) }
-                    val menuDensity = LocalDensity.current
-                    Box(
-                        modifier = Modifier.onGloballyPositioned { menuAnchorHeightPx = it.size.height }
-                    ) {
+                    Box {
                         androidx.compose.material3.IconButton(
                             onClick = { menuExpanded = true },
                             modifier = Modifier.testTag("button_recents_menu")
@@ -673,72 +649,21 @@ fun RecentsScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        if (menuExpanded) {
-                            Popup(
-                                onDismissRequest = { menuExpanded = false },
-                                alignment = Alignment.TopEnd,
-                                offset = IntOffset(
-                                    0,
-                                    menuAnchorHeightPx + with(menuDensity) { spacing.small.roundToPx() }
-                                ),
-                                properties = PopupProperties(focusable = true)
-                            ) {
-                                val animationOption = LocalAppSettings.current.animationOption
-                                var entered by remember { mutableStateOf(false) }
-                                LaunchedEffect(Unit) { entered = true }
-                                val enterProgress by animateFloatAsState(
-                                    targetValue = if (entered) 1f else 0f,
-                                    animationSpec = when (animationOption) {
-                                        AnimationOption.ON -> spring(dampingRatio = 0.5f, stiffness = 400f)
-                                        AnimationOption.REDUCED -> tween(durationMillis = 150)
-                                        AnimationOption.OFF -> tween(durationMillis = 0)
-                                    },
-                                    label = "recentsMenuEnter"
-                                )
-                                LiquidGlassPopupSurface(
-                                    shape = RoundedCornerShape(PhoneDimens.menuCornerRadius),
-                                    modifier = Modifier.graphicsLayer {
-                                        val scale = if (animationOption == AnimationOption.ON) {
-                                            0.85f + 0.15f * enterProgress
-                                        } else {
-                                            1f
-                                        }
-                                        scaleX = scale
-                                        scaleY = scale
-                                        transformOrigin = TransformOrigin(1f, 0f)
-                                        alpha = if (animationOption == AnimationOption.OFF) {
-                                            1f
-                                        } else {
-                                            enterProgress.coerceIn(0f, 1f)
-                                        }
-                                    }
-                                ) {
-                                    Text(
-                                        text = stringResource(id = R.string.recordings_title),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier
-                                            .clickable { menuExpanded = false; onNavigateToRecordings() }
-                                            .padding(
-                                                horizontal = spacing.medium,
-                                                vertical = spacing.small
-                                            )
-                                            .testTag("recordings_button")
-                                    )
-                                    Text(
-                                        text = stringResource(id = R.string.settings_title),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier
-                                            .clickable { menuExpanded = false; onNavigateToSettings() }
-                                            .padding(
-                                                horizontal = spacing.medium,
-                                                vertical = spacing.small
-                                            )
-                                            .testTag("settings_button")
-                                    )
-                                }
-                            }
+                        GlassDropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false },
+                            modifier = Modifier.dialogEnter()
+                        ) {
+                            GlassMenuItem(
+                                text = stringResource(id = R.string.recordings_title),
+                                onClick = { menuExpanded = false; onNavigateToRecordings() },
+                                modifier = Modifier.testTag("recordings_button")
+                            )
+                            GlassMenuItem(
+                                text = stringResource(id = R.string.settings_title),
+                                onClick = { menuExpanded = false; onNavigateToSettings() },
+                                modifier = Modifier.testTag("settings_button")
+                            )
                         }
                     }
                 }

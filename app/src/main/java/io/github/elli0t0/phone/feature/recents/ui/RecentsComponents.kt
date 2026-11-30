@@ -213,6 +213,16 @@ fun CallLogRow(
     // Minimal (0.18.10): taller rows (~84dp: 44dp avatar + 2x20dp
     // padding).
     val minimal = LocalMinimal.current
+    // Selection highlight: in Minimal the background lives on the
+    // padded column, before its horizontal padding, so it spans the
+    // full card width and the card's clip rounds the corners like
+    // Contacts. It covers only the header row — the expanded details
+    // below stay unhighlighted.
+    val selectedBg = if (isSelected) {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+    } else {
+        Color.Transparent
+    }
     val rowVerticalPadding = if (minimal) 20.dp else 12.dp
 
     // Icon color by call type.
@@ -241,17 +251,15 @@ fun CallLogRow(
                     .fillMaxWidth()
                     .testTag("call_row_${group.id}")
             ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.medium)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                        .then(if (minimal) Modifier.background(selectedBg) else Modifier)
+                        .padding(horizontal = spacing.medium)
+                ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        if (isSelected) {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
-                        } else {
-                            Color.Transparent
-                        }
-                    )
+                    .background(if (minimal) Color.Transparent else selectedBg)
                     .padding(vertical = rowVerticalPadding)
                     // Only the header row is clickable: the bounded
                     // ripple stays clipped to this row's shape, and

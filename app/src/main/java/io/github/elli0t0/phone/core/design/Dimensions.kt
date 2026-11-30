@@ -60,6 +60,13 @@ object PhoneDimens {
     // item padding, so text never sits against the curve.
     val menuPopupCornerRadius = 20.dp
     val menuElevation = 16.dp
+    // Overflow-menu compact sizes (GlassMenu.kt): the menu is the
+    // widest label + 36dp (both item paddings), never narrower than
+    // the minimum; items are 44dp tall with 18dp / 8dp padding.
+    val menuMinWidth = 132.dp
+    val menuItemMinHeight = 44.dp
+    val menuItemHorizontalPadding = 18.dp
+    val menuItemVerticalPadding = 8.dp
     // Collapsing page header (Recents, Contacts): expanded header is
     // a fraction of the screen (Compact 16%, Standard 30%, Large
     // 38%), at least 160dp, title centered at ~40% of its height

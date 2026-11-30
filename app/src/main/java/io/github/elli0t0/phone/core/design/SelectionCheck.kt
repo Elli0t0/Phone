@@ -43,6 +43,12 @@ fun SelectionCheckCircle(size: Dp, modifier: Modifier = Modifier) {
             }
         )
     }
+    // Minimal: primary is the text color (white in dark mode), so a
+    // white check on the primary circle is invisible. The check takes
+    // the keypad background instead — near-black on the white circle
+    // in dark mode, white on the black circle in light mode.
+    val minimal = LocalMinimal.current
+    val checkTint = if (minimal) minimalPalette().keypadBg else Color.White
     Box(
         modifier = modifier
             .size(size)
@@ -56,7 +62,7 @@ fun SelectionCheckCircle(size: Dp, modifier: Modifier = Modifier) {
         Icon(
             painter = painterResource(id = R.drawable.ic_check),
             contentDescription = null,
-            tint = Color.White,
+            tint = checkTint,
             modifier = Modifier.size(size * 0.6f)
         )
     }
