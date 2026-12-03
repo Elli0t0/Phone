@@ -339,7 +339,7 @@ fun CallLogRow(
                             } else {
                                 bidiWrap(group.displayTitle)
                             },
-                            style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+                            style = MaterialTheme.typography.bodyLarge,
                             color = nameColor,
                             textAlign = TextAlign.Start,
                             maxLines = 1,
@@ -395,7 +395,7 @@ fun CallLogRow(
                     }
                     Text(
                         text = bidiWrap(subtitleParts.joinToString(" · ")),
-                        style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Start,
                         maxLines = 1,

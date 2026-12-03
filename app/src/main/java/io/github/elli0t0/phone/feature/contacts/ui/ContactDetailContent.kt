@@ -176,7 +176,7 @@ DetailGlassCard(
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontSize = PhoneDimens.detailHeaderNameSize,
                         fontWeight = FontWeight.Bold,
-                        textDirection = TextDirection.Content
+                        textDirection = TextDirection.Ltr
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Start,
@@ -199,7 +199,7 @@ DetailGlassCard(
                     Spacer(modifier = Modifier.height(spacing.extraSmall))
                     Text(
                         text = bidiWrapName(contact.organization),
-                        style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth()

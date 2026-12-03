@@ -22,24 +22,10 @@ fun bidiWrap(text: String): String = BidiFormatter.getInstance().unicodeWrap(tex
 fun bidiWrapName(name: String): String = "\u2068$name\u2069"
 
 /**
- * Alignment for a name: End (right in an LTR layout) when the first
- * strong character is RTL (Persian/Arabic/Hebrew), Start otherwise.
- * TextDirection.Content alone sets the paragraph direction, but the
- * Text block itself still sits at the row's start edge unless its
- * alignment follows the name's direction too.
+ * Alignment for a name: always Start (0.4.0). It used to return End
+ * for RTL-first names, which pushed Persian names to the far right,
+ * away from the avatar — with Persian selected every screen must
+ * look exactly like English, all text starting at the left. Kept
+ * as a function so its three call sites need no change.
  */
-fun textAlignFor(text: String): TextAlign {
-    for (char in text) {
-        when (Character.getDirectionality(char)) {
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT,
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC,
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT_EMBEDDING,
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT_OVERRIDE -> return TextAlign.End
-            Character.DIRECTIONALITY_LEFT_TO_RIGHT,
-            Character.DIRECTIONALITY_LEFT_TO_RIGHT_EMBEDDING,
-            Character.DIRECTIONALITY_LEFT_TO_RIGHT_OVERRIDE -> return TextAlign.Start
-            else -> Unit
-        }
-    }
-    return TextAlign.Start
-}
+fun textAlignFor(text: String): TextAlign = TextAlign.Start

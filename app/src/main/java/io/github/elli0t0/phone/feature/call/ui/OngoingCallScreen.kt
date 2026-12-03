@@ -293,7 +293,7 @@ fun OngoingCallScreen(
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = PhoneDimens.ongoingTitleSize,
-                        textDirection = TextDirection.Content
+                        textDirection = TextDirection.Ltr
                     ),
                     color = Color.White,
                     textAlign = TextAlign.Center,

@@ -164,6 +164,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keypad page now uses the same dark-mode background as the other pages (it was a lighter gray).
 
+## [0.4.0] - 2026-12-03
+
+- Persian now looks exactly like English: every text direction is LTR, so all text starts at the left in the same place as English text and subtitle lines align with their titles. The 0.3.10 per-content direction is gone (typography is LTR on all 15 styles; the leftover Content overrides dropped), and contact names no longer right-align away from the avatar — textAlignFor always returns Start.
+- Digits are Latin and dates Gregorian in Persian: the app locale now carries nu=latn and ca=gregory, so Recents times, call-detail dates, the date picker header, durations and formatted numbers all show Latin digits (Persian words such as the AM/PM marker stay). No Jalali anywhere.
+- Bottom bar and keypad untouched.
+
 ## [0.3.10] - 2026-12-03
 
 - Persian: the layout is always LTR, exactly like English — the keypad reads 1 2 3, the bottom bar order, swipes, back arrows and switches are all where they are in English. Only the text is Persian, and Persian text is right-aligned inside its own box (English stays left-aligned). Numbers (dialed digits, phone numbers, durations, dates) stay LTR and left-aligned in both languages. `supportsRtl` is now false and the locale still only picks the strings.

@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import io.github.elli0t0.phone.R
@@ -60,7 +59,7 @@ fun DualSimPickerDialog(
             )
             Text(
                 text = bidiWrap(targetNumber),
-                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = spacing.medium)
             )

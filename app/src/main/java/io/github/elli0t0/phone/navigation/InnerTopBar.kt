@@ -67,7 +67,7 @@ fun InnerTopBar(
         if (title != null) {
             Text(
                 text = bidiWrap(title),
-                style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content),
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

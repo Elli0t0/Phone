@@ -227,7 +227,7 @@ fun IncomingCallScreen(
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = if (hasName) PhoneDimens.incomingTitleSize else titleFontSize,
-                    textDirection = TextDirection.Content
+                    textDirection = TextDirection.Ltr
                 ),
                 color = Color.White,
                 textAlign = TextAlign.Center,

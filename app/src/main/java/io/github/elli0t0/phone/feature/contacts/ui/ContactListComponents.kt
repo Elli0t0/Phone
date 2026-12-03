@@ -73,7 +73,6 @@ import io.github.elli0t0.phone.core.common.bidiWrap
 import io.github.elli0t0.phone.core.common.bidiWrapName
 import io.github.elli0t0.phone.core.common.textAlignFor
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextDirection
 
 @Composable
 fun ContactSearchBar(
@@ -204,7 +203,7 @@ fun ContactRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = bidiWrapName(displayName),
-                    style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = textAlignFor(displayName),
                     modifier = Modifier.fillMaxWidth()
@@ -366,7 +365,7 @@ private fun ContactGroupRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = bidiWrapName(displayName),
-                style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = textAlignFor(displayName),
                 modifier = Modifier.fillMaxWidth()
@@ -493,7 +492,7 @@ fun ProfileRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = bidiWrapName(displayName),
-                    style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = textAlignFor(displayName),
                     modifier = Modifier.fillMaxWidth()
@@ -862,7 +861,7 @@ fun FavoriteContactCard(
             Spacer(modifier = Modifier.height(PhoneDimens.contactsFavoriteAvatarNameGap))
             Text(
                 text = bidiWrapName(displayName),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, textDirection = TextDirection.Content),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

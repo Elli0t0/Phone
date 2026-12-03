@@ -29,18 +29,29 @@ fun saveAppLanguage(context: Context, lang: AppLanguage) {
 
 /**
  * The context wrapped in the app language's locale for strings only.
- * The layout direction is always LTR (0.3.10): Persian strings show
- * in a layout that is exactly the English one — nothing mirrors.
- * Persian text itself still lays out RTL through the typography's
- * content direction. Works on minSdk 29 without AppCompat. Also sets
- * the JVM default locale, so locale-aware formatting (contact
- * grouping, number display) follows the app language.
+ * The layout direction is always LTR (0.3.10) and the text direction
+ * is LTR too (0.4.0): with Persian selected the screens look exactly
+ * like English — all text starts at the left, only the words are
+ * Persian. Works on minSdk 29 without AppCompat. Also sets the JVM
+ * default locale, so locale-aware formatting (contact grouping,
+ * number display) follows the app language.
+ *
+ * Digits and calendar are forced Latin/Gregorian (0.4.0): the locale
+ * carries the Unicode extensions nu=latn and ca=gregory, so times,
+ * dates and durations format with Latin digits and the Gregorian
+ * calendar even in Persian (Persian words in those strings, e.g.
+ * the AM/PM marker, stay Persian). localeTag() returns only "fa" or
+ * "en" with no region, so setLanguage takes it directly.
  */
 fun Context.withAppLocale(lang: AppLanguage): Context {
-    val locale = Locale(lang.localeTag())
+    val locale = Locale.Builder()
+        .setLanguage(lang.localeTag())
+        .setUnicodeLocaleKeyword("nu", "latn")
+        .setUnicodeLocaleKeyword("ca", "gregory")
+        .build()
     Locale.setDefault(locale)
     val config = Configuration(resources.configuration)
     config.setLocale(locale)
-    config.setLayoutDirection(Locale.ENGLISH)
+    config.setLayoutDirection(Locale.ENGLISH) // layout always LTR
     return createConfigurationContext(config)
 }
