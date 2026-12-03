@@ -1,6 +1,6 @@
 package io.github.elli0t0.phone.feature.settings
 import android.provider.Settings
-import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
