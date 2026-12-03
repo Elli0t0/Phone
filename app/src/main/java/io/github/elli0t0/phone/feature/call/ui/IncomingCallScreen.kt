@@ -251,7 +251,7 @@ fun IncomingCallScreen(
             if (hasName && showNumber && callModel.number.isNotBlank()) {
                 Text(
                     text = bidiWrap(formattedNumber),
-                    style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+                    style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
                     color = Color.White.copy(alpha = 0.8f),
                     textAlign = TextAlign.Center
                 )

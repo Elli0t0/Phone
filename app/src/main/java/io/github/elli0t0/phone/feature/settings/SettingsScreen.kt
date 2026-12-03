@@ -251,7 +251,6 @@ fun SettingsScreen(
     val accentLabel = AccentPreset.entries.find { it.colorValue == settings.accentColor }?.label
         ?: stringResource(id = R.string.settings_custom_color)
     val appearanceSubtitle = "${settings.appStyle.label} · ${settings.themeMode.label} · $accentLabel"
-    val glassSubtitle = "${settings.glassIntensity.label} · ${settings.appBackground.label}"
     val layoutNavSubtitle = "${settings.listDensity.label} · ${settings.defaultStartTab.label}"
     val keypadSubtitle = "${settings.keypadStyle.label} · ${settings.keyStyle.label}"
     val callsSubtitle = "${settings.callDisplay.label} · ${settings.answerStyle.label}"
@@ -469,21 +468,6 @@ fun SettingsScreen(
                         SettingsListDivider()
                         Spacer(modifier = Modifier.height(spacing.small))
 
-                        // Glass-only: hidden in Minimal mode, not greyed out.
-                        if (!settings.minimalMode) {
-                            SettingsNavRow(
-                                iconRes = R.drawable.ic_filter,
-                                title = stringResource(id = R.string.settings_cat_liquid_glass),
-                                searchId = "nav_glass",
-                                subtitle = glassSubtitle,
-                                onClick = { dialogs.showGlassPage = true }
-                            )
-
-                            Spacer(modifier = Modifier.height(spacing.small))
-                            SettingsListDivider()
-                            Spacer(modifier = Modifier.height(spacing.small))
-                        }
-
                         SettingsNavRow(
                             iconRes = R.drawable.ic_fullscreen,
                             title = stringResource(id = R.string.settings_cat_layout_nav),
@@ -628,7 +612,7 @@ fun SettingsScreen(
         searchVisible = false
     }
     BackHandler(enabled = dialogs.showAppearancePage) { dialogs.showAppearancePage = false }
-    BackHandler(enabled = dialogs.showGlassPage) { dialogs.showGlassPage = false }
+    BackHandler(enabled = dialogs.showGlassCustomizePage) { dialogs.showGlassCustomizePage = false }
     BackHandler(enabled = dialogs.showLayoutNavPage) { dialogs.showLayoutNavPage = false }
     BackHandler(enabled = dialogs.showCallsPage) { dialogs.showCallsPage = false }
     BackHandler(enabled = dialogs.showContactsPage) { dialogs.showContactsPage = false }
@@ -646,13 +630,13 @@ fun SettingsScreen(
     }
 
     // Glass-only page: never renders in Minimal mode.
-    if (dialogs.showGlassPage && !settings.minimalMode) {
-        GlassPage(
+    if (dialogs.showGlassCustomizePage && !settings.minimalMode) {
+        GlassCustomizePage(
             settings = settings,
             viewModel = viewModel,
             dialogs = dialogs,
             spacing = spacing,
-            onNavigateBack = { dialogs.showGlassPage = false }
+            onNavigateBack = { dialogs.showGlassCustomizePage = false }
         )
     }
 

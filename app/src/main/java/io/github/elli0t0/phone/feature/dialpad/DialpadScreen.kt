@@ -39,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -280,14 +281,16 @@ fun DialpadScreen(
     replaceDialogDigit?.let { digit ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { replaceDialogDigit = null },
-            title = { Text(text = stringResource(id = R.string.settings_speed_dial)) },
+            title = { Text(text = stringResource(id = R.string.settings_speed_dial), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
             text = {
                 Text(
                     text = stringResource(
                         id = R.string.speed_dial_replace_message,
                         replaceDialogExisting,
                         replaceDialogTyped
-                    )
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Start
                 )
             },
             confirmButton = {

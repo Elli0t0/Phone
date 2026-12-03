@@ -1,6 +1,7 @@
 package io.github.elli0t0.phone.core.design
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -22,6 +23,11 @@ val PhoneFontFamily = FontFamily(
 /** Typeface for a [FontStyle]: Inter, or the system font. */
 fun fontFamilyFor(fontStyle: FontStyle): FontFamily =
     if (fontStyle == FontStyle.INTER) PhoneFontFamily else FontFamily.Default
+
+// Text direction follows the content, not the layout: Persian text
+// lays out RTL and aligns to the right with TextAlign.Start, while
+// English/neutral text stays LTR. The layout itself is always LTR.
+private fun TextStyle.contentDir() = copy(textDirection = TextDirection.ContentOrLtr)
 
 // App typographic scale, in the effective font.
 fun phoneTypography(fontStyle: FontStyle): Typography {
@@ -106,5 +112,26 @@ fun phoneTypography(fontStyle: FontStyle): Typography {
         fontSize = 13.sp,
         lineHeight = 16.sp
     )
-)
+    ).let { t ->
+        // All 15 M3 styles, including headlineSmall and labelSmall
+        // (which keep their M3 defaults above and only gain the
+        // content direction here).
+        t.copy(
+            displayLarge = t.displayLarge.contentDir(),
+            displayMedium = t.displayMedium.contentDir(),
+            displaySmall = t.displaySmall.contentDir(),
+            headlineLarge = t.headlineLarge.contentDir(),
+            headlineMedium = t.headlineMedium.contentDir(),
+            headlineSmall = t.headlineSmall.contentDir(),
+            titleLarge = t.titleLarge.contentDir(),
+            titleMedium = t.titleMedium.contentDir(),
+            titleSmall = t.titleSmall.contentDir(),
+            bodyLarge = t.bodyLarge.contentDir(),
+            bodyMedium = t.bodyMedium.contentDir(),
+            bodySmall = t.bodySmall.contentDir(),
+            labelLarge = t.labelLarge.contentDir(),
+            labelMedium = t.labelMedium.contentDir(),
+            labelSmall = t.labelSmall.contentDir()
+        )
+    }
 }

@@ -19,14 +19,16 @@ class SettingsSearchTest {
         title: String,
         keywords: String = "",
         section: String = "",
-        glassOnly: Boolean = false
+        glassOnly: Boolean = false,
+        minimalPage: SettingsPage? = null
     ): ResolvedSettingEntry {
         val entry = SettingEntry(
             id = id,
             titleRes = 0,
             sectionRes = 0,
             page = SettingsPage.MAIN,
-            glassOnly = glassOnly
+            glassOnly = glassOnly,
+            minimalPage = minimalPage
         )
         return ResolvedSettingEntry(entry, title, keywords, section)
     }
@@ -45,6 +47,45 @@ class SettingsSearchTest {
             listOf("glass_row", "plain_row"),
             searchSettings("glass", entries, minimalMode = false).map { it.entry.id }
         )
+    }
+
+    @Test
+    fun search_dualRowsOpenOldPageInMinimalMode() {
+        val entries = listOf(
+            resolved("density", "List density", minimalPage = SettingsPage.LAYOUT_NAV)
+        )
+        assertEquals(
+            listOf(SettingsPage.LAYOUT_NAV),
+            searchSettings("density", entries, minimalMode = true).map { it.entry.page }
+        )
+        assertEquals(
+            listOf(SettingsPage.MAIN),
+            searchSettings("density", entries, minimalMode = false).map { it.entry.page }
+        )
+    }
+
+    @Test
+    fun registry_movedRowsPointToGlassCustomize() {
+        val byId = allSettingEntries.associateBy { it.id }
+        val moved = listOf(
+            "app_style", "accent", "pure_black", "header_size", "app_background",
+            "glass_master", "glass_intensity", "reduce_transparency", "glass_dynamic_highlights",
+            "keypad_style", "key_style", "quick_call_style",
+            "bottom_labels", "bottom_bar_style", "bottom_bar_size", "bottom_bar_shrink",
+            "list_density", "animations", "answer_style", "call_background"
+        )
+        for (id in moved) {
+            assertEquals("page for $id", SettingsPage.GLASS_CUSTOMIZE, byId[id]?.page)
+        }
+        // The old Liquid glass row is gone; its entry is the Customize row.
+        assertTrue(byId["nav_glass"] == null)
+        assertEquals(SettingsPage.APPEARANCE, byId["customize_look"]?.page)
+        assertTrue(byId["customize_look"]?.glassOnly == true)
+        // Dual rows keep their Minimal page.
+        assertEquals(SettingsPage.LAYOUT_NAV, byId["list_density"]?.minimalPage)
+        assertEquals(SettingsPage.LAYOUT_NAV, byId["animations"]?.minimalPage)
+        assertEquals(SettingsPage.CALLS, byId["answer_style"]?.minimalPage)
+        assertEquals(SettingsPage.CALLS, byId["call_background"]?.minimalPage)
     }
 
     @Test
@@ -127,7 +168,7 @@ class SettingsSearchTest {
             if (page == SettingsPage.MAIN) continue
             val dialogs = SettingsDialogState()
             openSettingsPage(dialogs, page)
-            val opened = dialogs.showAppearancePage || dialogs.showGlassPage ||
+            val opened = dialogs.showAppearancePage || dialogs.showGlassCustomizePage ||
                 dialogs.showLayoutNavPage || dialogs.showKeypadPage || dialogs.showCallsPage ||
                 dialogs.showContactsPage || dialogs.showPrivacyPage ||
                 dialogs.showAboutPage || dialogs.showAppStylePage ||

@@ -302,6 +302,14 @@
     <string name="settings_font_scale">Font size scale</string>
 
     <string name="settings_cat_liquid_glass">Liquid glass</string>
+    <string name="settings_customize_look">Customize look</string>
+    <string name="customize_theme_color">Theme &amp; color</string>
+    <string name="customize_background">Background</string>
+    <string name="customize_bottom_bar">Bottom bar</string>
+    <string name="customize_keypad_look">Keypad look</string>
+    <string name="customize_lists_cards">Lists &amp; cards</string>
+    <string name="customize_call_screen">Call screen look</string>
+    <string name="customize_motion">Motion</string>
     <string name="settings_glass_bottom_bar">Bottom bar</string>
     <string name="settings_glass_bottom_bar_desc">Glass bar and sliding glass tab indicator</string>
     <string name="settings_glass_master_desc">Glass headers, contact details, call screens and bottom bar together</string>

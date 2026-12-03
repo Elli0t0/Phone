@@ -15,6 +15,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.elli0t0.phone.data.settings.model.AppSettings
@@ -165,7 +167,13 @@ fun PhoneTheme(
         LocalDensity provides customDensity,
         LocalSpacing provides dynamicSpacing,
         LocalAppSettings provides appSettings,
-        LocalMinimal provides appSettings.minimalMode
+        LocalMinimal provides appSettings.minimalMode,
+        // Layout is always LTR (0.3.10), in both languages: the
+        // locale only changes the strings, never the mirroring.
+        // Both Compose roots (MainActivity, CallActivity) sit inside
+        // PhoneTheme, and dialogs/popups inherit the locals from
+        // their call site, so this one provider covers them too.
+        LocalLayoutDirection provides LayoutDirection.Ltr
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

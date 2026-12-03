@@ -85,7 +85,7 @@ class SettingsDialogState {
     var showGlassStudioPage by mutableStateOf(false)
     // Restructured Settings pages (0.16.9): one flag per section page.
     var showAppearancePage by mutableStateOf(false)
-    var showGlassPage by mutableStateOf(false)
+    var showGlassCustomizePage by mutableStateOf(false)
     var showLayoutNavPage by mutableStateOf(false)
     var showKeypadPage by mutableStateOf(false)
     var showCallsPage by mutableStateOf(false)

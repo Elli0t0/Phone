@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.compose.ui.res.stringResource
@@ -59,7 +60,7 @@ if (dialogs.showAboutDialog) {
     val versionCode = packageInfo?.let { PackageInfoCompat.getLongVersionCode(it) } ?: 0L
     AlertDialog(
         onDismissRequest = { dialogs.showAboutDialog = false },
-        title = { Text(text = stringResource(id = R.string.settings_about_phone)) },
+        title = { Text(text = stringResource(id = R.string.settings_about_phone), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
         text = {
             Column {
                 Text(
@@ -67,13 +68,17 @@ if (dialogs.showAboutDialog) {
                         id = R.string.settings_about_version,
                         versionName,
                         versionCode
-                    )
+                    ),
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(spacing.small))
                 Text(
                     text = stringResource(id = R.string.settings_about_update_note),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(spacing.small))
                 TextButton(
@@ -114,7 +119,7 @@ if (dialogs.showAboutDialog) {
 if (dialogs.showDebugLogDialog) {
     AlertDialog(
         onDismissRequest = { dialogs.showDebugLogDialog = false },
-        title = { Text(text = stringResource(id = R.string.settings_debug_log)) },
+        title = { Text(text = stringResource(id = R.string.settings_debug_log), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
         text = {
             Text(
                 text = PhoneNavLog.snapshot(),
@@ -122,6 +127,8 @@ if (dialogs.showDebugLogDialog) {
                 modifier = Modifier
                     .heightIn(max = 400.dp)
                     .verticalScroll(rememberScrollState())
+                    .fillMaxWidth(),
+                textAlign = TextAlign.Start
             )
         },
         confirmButton = {
@@ -136,26 +143,26 @@ if (updateCheckState != null) {
     val state = updateCheckState
     AlertDialog(
         onDismissRequest = { onUpdateCheckStateChange(null) },
-        title = { Text(text = stringResource(id = R.string.update_check_title)) },
+        title = { Text(text = stringResource(id = R.string.update_check_title), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
         text = {
             when (state) {
                 UpdateCheckState.Checking -> {
-                    Text(text = stringResource(id = R.string.update_check_checking))
+                    Text(text = stringResource(id = R.string.update_check_checking), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                 }
                 is UpdateCheckState.Available -> {
-                    Text(text = stringResource(id = R.string.update_check_available, state.tag))
+                    Text(text = stringResource(id = R.string.update_check_available, state.tag), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                 }
                 UpdateCheckState.UpToDate -> {
-                    Text(text = stringResource(id = R.string.update_check_up_to_date, currentVersionName))
+                    Text(text = stringResource(id = R.string.update_check_up_to_date, currentVersionName), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                 }
                 UpdateCheckState.RateLimited -> {
-                    Text(text = stringResource(id = R.string.update_check_rate_limited))
+                    Text(text = stringResource(id = R.string.update_check_rate_limited), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                 }
                 UpdateCheckState.Offline -> {
-                    Text(text = stringResource(id = R.string.update_check_offline))
+                    Text(text = stringResource(id = R.string.update_check_offline), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                 }
                 UpdateCheckState.Error -> {
-                    Text(text = stringResource(id = R.string.update_check_error))
+                    Text(text = stringResource(id = R.string.update_check_error), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                 }
                 null -> Unit
             }
@@ -235,8 +242,8 @@ if (!dialogs.showCallWaitingDialog) when (val state = dialogs.ussdState) {
                 dialogs.ussdRequestId += 1
                 dialogs.ussdState = null
             },
-            title = { Text(text = stringResource(id = R.string.settings_call_waiting)) },
-            text = { Text(text = stringResource(id = R.string.ussd_sending)) },
+            title = { Text(text = stringResource(id = R.string.settings_call_waiting), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
+            text = { Text(text = stringResource(id = R.string.ussd_sending), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
             confirmButton = {},
             dismissButton = {
                 TextButton(
@@ -253,8 +260,8 @@ if (!dialogs.showCallWaitingDialog) when (val state = dialogs.ussdState) {
     is UssdState.Result -> {
         AlertDialog(
             onDismissRequest = { dialogs.ussdState = null },
-            title = { Text(text = stringResource(id = R.string.ussd_result_title)) },
-            text = { Text(text = state.message) },
+            title = { Text(text = stringResource(id = R.string.ussd_result_title), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
+            text = { Text(text = state.message, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
             confirmButton = {
                 TextButton(onClick = { dialogs.ussdState = null }) {
                     Text(text = stringResource(id = R.string.action_ok))

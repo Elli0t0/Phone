@@ -83,6 +83,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -495,7 +496,7 @@ fun RecentsScreen(
         val numberToAdd = addNumber.orEmpty()
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { addNumber = null },
-            title = { Text(stringResource(id = R.string.action_add_contact)) },
+            title = { Text(stringResource(id = R.string.action_add_contact), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
             text = {
                 Column {
                     TextButton(
@@ -894,7 +895,10 @@ fun RecentsScreen(
                                 item(key = "header_${section.title}") {
                                     Text(
                                         text = section.title,
-                                        style = MaterialTheme.typography.labelLarge,
+                                        // Date text stays LTR and
+                                        // left-aligned in both languages.
+                                        style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Ltr),
+                                        textAlign = TextAlign.Start,
                                         // Minimal light: the outline
                                         // gray is too faint on the
                                         // light background.

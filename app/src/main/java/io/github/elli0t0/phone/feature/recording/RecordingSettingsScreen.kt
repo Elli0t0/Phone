@@ -34,6 +34,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,8 +64,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.elli0t0.phone.PhoneApplication
 import io.github.elli0t0.phone.R
 import io.github.elli0t0.phone.core.design.LocalAppSettings
+import io.github.elli0t0.phone.core.design.LocalMinimal
 import io.github.elli0t0.phone.core.design.SwitchGreenTrack
 import io.github.elli0t0.phone.core.design.SwitchGreenUncheckedTrack
+import io.github.elli0t0.phone.core.design.minimalPalette
 import io.github.elli0t0.phone.core.recording.BackendStatus
 import io.github.elli0t0.phone.core.recording.PairResult
 import io.github.elli0t0.phone.core.recording.RecordingSession
@@ -228,7 +231,9 @@ fun RecordingSettingsScreen(
                                 checked = autoRecordCalls,
                                 onCheckedChange = { viewModel.setAutoRecordCalls(it) },
                                 enabled = !busy,
-                                colors = if (LocalAppSettings.current.effectiveStyle.switch == SwitchStyle.GREEN) {
+                                colors = if (LocalMinimal.current) {
+                                    minimalSwitchColors()
+                                } else if (LocalAppSettings.current.effectiveStyle.switch == SwitchStyle.GREEN) {
                                     SwitchDefaults.colors(
                                         checkedTrackColor = SwitchGreenTrack,
                                         checkedThumbColor = Color.White,
@@ -457,7 +462,9 @@ fun RecordingSettingsScreen(
                                 checked = recordingsPrivate,
                                 onCheckedChange = { viewModel.setRecordingsPrivate(it) },
                                 enabled = !busy,
-                                colors = if (LocalAppSettings.current.effectiveStyle.switch == SwitchStyle.GREEN) {
+                                colors = if (LocalMinimal.current) {
+                                    minimalSwitchColors()
+                                } else if (LocalAppSettings.current.effectiveStyle.switch == SwitchStyle.GREEN) {
                                     SwitchDefaults.colors(
                                         checkedTrackColor = SwitchGreenTrack,
                                         checkedThumbColor = Color.White,
@@ -696,7 +703,9 @@ fun RecordingSettingsScreen(
                                     checked = offlineMode,
                                     onCheckedChange = { viewModel.setOfflineMode(it) },
                                     enabled = !busy,
-                                    colors = if (LocalAppSettings.current.effectiveStyle.switch == SwitchStyle.GREEN) {
+                                    colors = if (LocalMinimal.current) {
+                                        minimalSwitchColors()
+                                    } else if (LocalAppSettings.current.effectiveStyle.switch == SwitchStyle.GREEN) {
                                         SwitchDefaults.colors(
                                             checkedTrackColor = SwitchGreenTrack,
                                             checkedThumbColor = Color.White,
@@ -892,6 +901,23 @@ private fun openNotificationSettings(context: android.content.Context) {
 }
 
 /** Localizable labels for the auto-record mode radios: the enum's own label is English-only. */
+// Minimal switch colors: the default Material3 colors fill the
+// checked track with colorScheme.primary, which in Minimal is the
+// palette text (white in dark) — the white thumb on it is invisible.
+// Same green/secondary scheme as AppSwitch.
+@Composable
+private fun minimalSwitchColors(): SwitchColors {
+    val p = minimalPalette()
+    return SwitchDefaults.colors(
+        checkedTrackColor = p.callGreen,
+        checkedThumbColor = Color.White,
+        checkedBorderColor = Color.Transparent,
+        uncheckedTrackColor = p.secondary.copy(alpha = 0.4f),
+        uncheckedThumbColor = Color.White,
+        uncheckedBorderColor = Color.Transparent
+    )
+}
+
 private fun AutoRecordMode.labelRes(): Int = when (this) {
     AutoRecordMode.ALL -> R.string.recording_auto_mode_all
     AutoRecordMode.CONTACTS_ONLY -> R.string.recording_auto_mode_contacts

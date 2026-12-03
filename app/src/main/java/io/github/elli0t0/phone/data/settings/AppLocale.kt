@@ -28,17 +28,19 @@ fun saveAppLanguage(context: Context, lang: AppLanguage) {
 }
 
 /**
- * The context wrapped in the app language's locale, with the matching
- * layout direction (RTL for fa, LTR for en). Works on minSdk 29 without
- * AppCompat. Also sets the JVM default locale, so locale-aware
- * formatting (contact grouping, number display) follows the app
- * language.
+ * The context wrapped in the app language's locale for strings only.
+ * The layout direction is always LTR (0.3.10): Persian strings show
+ * in a layout that is exactly the English one — nothing mirrors.
+ * Persian text itself still lays out RTL through the typography's
+ * content direction. Works on minSdk 29 without AppCompat. Also sets
+ * the JVM default locale, so locale-aware formatting (contact
+ * grouping, number display) follows the app language.
  */
 fun Context.withAppLocale(lang: AppLanguage): Context {
     val locale = Locale(lang.localeTag())
     Locale.setDefault(locale)
     val config = Configuration(resources.configuration)
     config.setLocale(locale)
-    config.setLayoutDirection(locale)
+    config.setLayoutDirection(Locale.ENGLISH)
     return createConfigurationContext(config)
 }

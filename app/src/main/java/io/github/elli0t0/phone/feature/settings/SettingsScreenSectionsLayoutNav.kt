@@ -31,8 +31,6 @@ import io.github.elli0t0.phone.R
 import io.github.elli0t0.phone.core.design.LocalSpacing
 import io.github.elli0t0.phone.data.settings.model.AppSettings
 import io.github.elli0t0.phone.data.settings.model.QuickCallSource
-import io.github.elli0t0.phone.data.settings.model.QuickCallStyle
-import io.github.elli0t0.phone.data.settings.model.BottomBarChoice
 import io.github.elli0t0.phone.data.settings.model.bottomBarChoice
 import androidx.compose.runtime.Composable
 import io.github.elli0t0.phone.core.design.Spacing
@@ -59,16 +57,21 @@ fun LayoutCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(spacing.medium)) {
-            SettingsRow(
-                title = stringResource(id = R.string.settings_list_density),
-                searchId = "list_density",
-                subtitle = settings.listDensity.label,
-                onClick = { dialogs.showDensityDialog = true }
-            )
+            // Dual row: list density affects Minimal lists too, so it
+            // stays here in Minimal and lives in the Customize page
+            // in Glass — never both at once.
+            if (settings.minimalMode) {
+                SettingsRow(
+                    title = stringResource(id = R.string.settings_list_density),
+                    searchId = "list_density",
+                    subtitle = settings.listDensity.label,
+                    onClick = { dialogs.showDensityDialog = true }
+                )
 
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
+                Spacer(modifier = Modifier.height(spacing.small))
+                SettingsListDivider()
+                Spacer(modifier = Modifier.height(spacing.small))
+            }
 
             SettingsSwitchRow(
                 title = stringResource(id = R.string.settings_swipe_actions),
@@ -101,73 +104,26 @@ fun NavigationCard(
                 onClick = { dialogs.showTabDialog = true }
             )
 
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
+            // Dual row: animations run in both modes, so the row
+            // stays here in Minimal and lives in the Customize
+            // page in Glass — never both at once. The bottom bar
+            // rows moved to the Customize page (they have no
+            // effect in Minimal) and are gone from here. The
+            // divider lives inside the if, so Glass does not end
+            // the card on a dangling divider and Minimal does not
+            // get a double one.
+            if (settings.minimalMode) {
+                Spacer(modifier = Modifier.height(spacing.small))
+                SettingsListDivider()
+                Spacer(modifier = Modifier.height(spacing.small))
 
-            SettingsSwitchRow(
-                title = stringResource(id = R.string.settings_bottom_labels),
-                searchId = "bottom_labels",
-                subtitle = stringResource(id = R.string.settings_bottom_labels_desc),
-                checked = settings.showBottomBarLabels,
-                onCheckedChange = { viewModel.onShowBottomBarLabelsChanged(it) }
-            )
-
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
-
-            SettingsRow(
-                title = stringResource(id = R.string.settings_bottom_bar_style),
-                searchId = "bottom_bar_style",
-                subtitle = settings.bottomBarChoice.label,
-                onClick = { dialogs.showBottomBarStyleDialog = true }
-            )
-
-            // Lens glass needs Android 13; below it the lens bar
-            // falls back to the glass bar.
-            if (settings.bottomBarChoice == BottomBarChoice.LENS) {
-                Text(
-                    text = stringResource(id = R.string.settings_lens_bar_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = spacing.small)
+                SettingsRow(
+                    title = stringResource(id = R.string.settings_animations),
+                    searchId = "animations",
+                    subtitle = settings.animationOption.label,
+                    onClick = { dialogs.showAnimDialog = true }
                 )
             }
-
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
-
-            SettingsRow(
-                title = stringResource(id = R.string.settings_bottom_bar_size),
-                searchId = "bottom_bar_size",
-                subtitle = settings.bottomBarSize.label,
-                onClick = { dialogs.showBottomBarSizeDialog = true }
-            )
-
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
-
-            SettingsSwitchRow(
-                title = stringResource(id = R.string.settings_bottom_bar_shrink),
-                searchId = "bottom_bar_shrink",
-                subtitle = stringResource(id = R.string.settings_bottom_bar_shrink_desc),
-                checked = settings.shrinkBottomBarOnScroll,
-                onCheckedChange = { viewModel.onShrinkBottomBarOnScrollChanged(it) }
-            )
-
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
-
-            SettingsRow(
-                title = stringResource(id = R.string.settings_animations),
-                searchId = "animations",
-                subtitle = settings.animationOption.label,
-                onClick = { dialogs.showAnimDialog = true }
-            )
         }
     }
 }
@@ -186,40 +142,15 @@ fun KeypadCard(
     spacing: Spacing
 ) {
     var showQuickCallSourceDialog by remember { mutableStateOf(false) }
-    var showQuickCallStyleDialog by remember { mutableStateOf(false) }
     Card(
         shape = settingsListCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(spacing.medium)) {
-            // Glass-only: hidden in Minimal mode, not greyed out.
-            // Keypad style and key style are already ignored in
-            // Minimal, so hiding them changes nothing there.
-            if (!settings.minimalMode) {
-                SettingsRow(
-                    title = stringResource(id = R.string.settings_keypad_style),
-                    searchId = "keypad_style",
-                    subtitle = settings.keypadStyle.label,
-                    onClick = { dialogs.showKeypadStylePage = true }
-                )
-
-                Spacer(modifier = Modifier.height(spacing.small))
-                SettingsListDivider()
-                Spacer(modifier = Modifier.height(spacing.small))
-
-                SettingsRow(
-                    title = stringResource(id = R.string.settings_key_style),
-                    searchId = "key_style",
-                    subtitle = settings.keyStyle.label,
-                    onClick = { dialogs.showKeyStyleDialog = true }
-                )
-
-                Spacer(modifier = Modifier.height(spacing.small))
-                SettingsListDivider()
-                Spacer(modifier = Modifier.height(spacing.small))
-            }
-
+            // Keypad style, key style and quick-call style moved
+            // to the Customize page (Glass-only; they have no
+            // effect in Minimal).
             SettingsSwitchRow(
                 title = stringResource(id = R.string.settings_dialpad_tones),
                 searchId = "dialpad_tones",
@@ -250,18 +181,6 @@ fun KeypadCard(
                 subtitle = settings.quickCallSource.label,
                 enabled = settings.quickCallEnabled,
                 onClick = { showQuickCallSourceDialog = true }
-            )
-
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
-
-            SettingsRow(
-                title = stringResource(id = R.string.settings_quick_call_style),
-                searchId = "quick_call_style",
-                subtitle = settings.quickCallStyle.label,
-                enabled = settings.quickCallEnabled,
-                onClick = { showQuickCallStyleDialog = true }
             )
 
             Spacer(modifier = Modifier.height(spacing.small))
@@ -349,18 +268,6 @@ fun KeypadCard(
                 showQuickCallSourceDialog = false
             },
             onDismiss = { showQuickCallSourceDialog = false }
-        )
-    }
-    if (showQuickCallStyleDialog) {
-        SettingsChoiceDialog(
-            title = stringResource(id = R.string.settings_quick_call_style),
-            options = QuickCallStyle.entries.map { it.label to it },
-            selected = settings.quickCallStyle,
-            onSelect = {
-                viewModel.onQuickCallStyleChanged(it)
-                showQuickCallStyleDialog = false
-            },
-            onDismiss = { showQuickCallStyleDialog = false }
         )
     }
 }

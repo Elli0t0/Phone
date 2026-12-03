@@ -513,7 +513,7 @@ private fun DialpadSuggestionRow(
             if (!number.isNullOrBlank()) {
                 Text(
                     text = matchedNumberText(number, dialedDigits),
-                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

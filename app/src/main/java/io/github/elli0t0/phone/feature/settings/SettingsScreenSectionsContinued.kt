@@ -156,33 +156,39 @@ fun CallsCard(
             SettingsListDivider()
             Spacer(modifier = Modifier.height(spacing.small))
 
-            SettingsRow(
-                title = stringResource(id = R.string.settings_answer_style),
-                // Slider + locked-only reads confusingly as just
-                // "Slider": spell out the effective behavior.
-                subtitle = if (settings.answerStyle == AnswerStyle.SLIDER &&
-                    settings.sliderOnlyWhenLocked
-                ) {
-                    "${AnswerStyle.SLIDER.label} (locked) / ${AnswerStyle.CLASSIC.label} (unlocked)"
-                } else {
-                    settings.answerStyle.label
-                },
-                onClick = { dialogs.showAnswerStylePage = true }
-            )
+            // Dual rows: answer style and call background affect
+            // Minimal call screens too, so they stay here in
+            // Minimal and live in the Customize page in Glass —
+            // never both at once.
+            if (settings.minimalMode) {
+                SettingsRow(
+                    title = stringResource(id = R.string.settings_answer_style),
+                    // Slider + locked-only reads confusingly as just
+                    // "Slider": spell out the effective behavior.
+                    subtitle = if (settings.answerStyle == AnswerStyle.SLIDER &&
+                        settings.sliderOnlyWhenLocked
+                    ) {
+                        "${AnswerStyle.SLIDER.label} (locked) / ${AnswerStyle.CLASSIC.label} (unlocked)"
+                    } else {
+                        settings.answerStyle.label
+                    },
+                    onClick = { dialogs.showAnswerStylePage = true }
+                )
 
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
+                Spacer(modifier = Modifier.height(spacing.small))
+                SettingsListDivider()
+                Spacer(modifier = Modifier.height(spacing.small))
 
-            SettingsRow(
-                title = stringResource(id = R.string.settings_call_background),
-                subtitle = settings.callBackground.label,
-                onClick = { dialogs.showCallBackgroundPage = true }
-            )
+                SettingsRow(
+                    title = stringResource(id = R.string.settings_call_background),
+                    subtitle = settings.callBackground.label,
+                    onClick = { dialogs.showCallBackgroundPage = true }
+                )
 
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
+                Spacer(modifier = Modifier.height(spacing.small))
+                SettingsListDivider()
+                Spacer(modifier = Modifier.height(spacing.small))
+            }
 
             SettingsRow(
                 title = stringResource(id = R.string.settings_default_sim),

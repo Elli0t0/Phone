@@ -367,7 +367,9 @@ private fun ContactGroupRow(
             Text(
                 text = bidiWrapName(displayName),
                 style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = textAlignFor(displayName),
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -425,6 +427,7 @@ fun FavoritesHintRow(
                 text = stringResource(id = R.string.contacts_add_favorites),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Start,
                 modifier = Modifier.weight(1f)
             )
             IconButton(
@@ -599,6 +602,7 @@ fun DuplicatesCard(
                     text = stringResource(id = R.string.duplicates_card_message, duplicateCount),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Start,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)

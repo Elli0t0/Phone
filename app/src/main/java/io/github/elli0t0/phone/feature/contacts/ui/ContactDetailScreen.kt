@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import io.github.elli0t0.phone.LocalAppSnackbarHostState
 import io.github.elli0t0.phone.PhoneApplication
 import io.github.elli0t0.phone.R
@@ -246,13 +247,17 @@ fun ContactDetailScreen(
             title = {
                 Text(
                     text = stringResource(id = R.string.contact_delete_dialog_title),
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Start
                 )
             },
             text = {
                 Text(
                     text = stringResource(id = R.string.contact_delete_dialog_message, contactName),
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Start
                 )
             },
             confirmButton = {

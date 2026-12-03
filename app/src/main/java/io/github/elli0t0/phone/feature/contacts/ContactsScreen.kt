@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -385,17 +386,25 @@ fun ContactsScreen(
                     stringResource(
                         id = R.string.dialog_delete_contacts_title,
                         selectedContacts.size
-                    )
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Start
                 )
             },
             text = {
                 Column {
-                    Text(stringResource(id = R.string.dialog_delete_contacts_message))
+                    Text(
+                        stringResource(id = R.string.dialog_delete_contacts_message),
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Start
+                    )
                     Spacer(modifier = Modifier.height(8.dp))
                     names.forEach { name ->
                         Text(
                             text = name,
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Start,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                     if (extraCount > 0) {

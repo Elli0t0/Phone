@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -137,7 +138,7 @@ fun CallBackgroundScreen(
     if (showCustomColorDialog) {
         AlertDialog(
             onDismissRequest = { showCustomColorDialog = false },
-            title = { Text(text = stringResource(id = R.string.settings_custom_color_dialog_title)) },
+            title = { Text(text = stringResource(id = R.string.settings_custom_color_dialog_title), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
             text = {
                 Column {
                     OutlinedTextField(
@@ -155,7 +156,8 @@ fun CallBackgroundScreen(
                             text = stringResource(id = R.string.settings_invalid_hex),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(top = spacing.small)
+                            modifier = Modifier.padding(top = spacing.small).fillMaxWidth(),
+                            textAlign = TextAlign.Start
                         )
                     }
                 }

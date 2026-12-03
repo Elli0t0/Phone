@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -157,7 +158,9 @@ fun DialpadNumberDisplay(
                 text = displayText,
                 style = MaterialTheme.typography.displayLarge.copy(
                     fontSize = displayFontSize,
-                    fontWeight = FontWeight.Light
+                    fontWeight = FontWeight.Light,
+                    // Dialed digits stay LTR in both languages.
+                    textDirection = TextDirection.Ltr
                 ),
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
@@ -193,7 +196,8 @@ fun DialpadNumberDisplay(
                     text = middleTruncated!!,
                     style = MaterialTheme.typography.displayLarge.copy(
                         fontSize = displayFontSize,
-                        fontWeight = FontWeight.Light
+                        fontWeight = FontWeight.Light,
+                        textDirection = TextDirection.Ltr
                     ),
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center,

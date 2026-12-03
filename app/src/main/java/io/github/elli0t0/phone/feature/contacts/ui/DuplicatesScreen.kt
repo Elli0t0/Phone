@@ -32,6 +32,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -115,7 +116,9 @@ fun DuplicatesScreen(
                     title = {
                         Text(
                             text = stringResource(id = R.string.duplicates_merge_all_title),
-                            style = MaterialTheme.typography.titleLarge
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Start
                         )
                     },
                     text = {
@@ -124,7 +127,9 @@ fun DuplicatesScreen(
                                 id = R.string.duplicates_merge_all_message,
                                 uiState.duplicateGroups.size
                             ),
-                            style = MaterialTheme.typography.bodyLarge
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Start
                         )
                     },
                     confirmButton = {
@@ -222,14 +227,18 @@ fun DuplicatesScreen(
             title = {
                 Text(
                     text = stringResource(id = R.string.duplicates_merge_title),
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Start
                 )
             },
             text = {
                 Column {
                     Text(
                         text = stringResource(id = R.string.duplicates_choose_keep),
-                        style = MaterialTheme.typography.bodyLarge
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(spacing.small))
                     pendingGroup.contacts.forEach { contact ->

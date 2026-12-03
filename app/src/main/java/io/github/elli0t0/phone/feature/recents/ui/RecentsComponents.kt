@@ -317,10 +317,10 @@ fun CallLogRow(
                 Spacer(modifier = Modifier.width(spacing.medium))
 
                 // Title + Subtitle. Name and subtitle share one
-                // column; both start-align with content direction, so
-                // an RTL name (e.g. Persian) starts at the row's
-                // leading edge instead of sliding toward the time.
-                // Row height and padding are unchanged from LTR rows.
+                // column and fill its width, so Persian text
+                // right-aligns inside the same box where English is
+                // left-aligned. Row height and padding are unchanged
+                // from LTR rows.
                 Column(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -343,7 +343,11 @@ fun CallLogRow(
                             color = nameColor,
                             textAlign = TextAlign.Start,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            // Weight fills the name row's width so a
+                            // Persian name right-aligns against the
+                            // badges/time instead of hugging the left.
+                            modifier = Modifier.weight(1f)
                         )
                         if (group.count > 1) {
                             Spacer(modifier = Modifier.width(6.dp))
@@ -395,7 +399,8 @@ fun CallLogRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Start,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
 
@@ -431,7 +436,7 @@ fun CallLogRow(
                 ) {
                     Text(
                         text = formattedTime,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis

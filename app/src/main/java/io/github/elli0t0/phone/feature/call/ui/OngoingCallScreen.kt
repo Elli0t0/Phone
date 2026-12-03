@@ -302,7 +302,7 @@ fun OngoingCallScreen(
                 if (hasName && showNumber && callModel.number.isNotBlank()) {
                     Text(
                         text = bidiWrap(formattedNumber),
-                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = PhoneDimens.ongoingNumberSize, textDirection = TextDirection.Content),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = PhoneDimens.ongoingNumberSize, textDirection = TextDirection.Ltr),
                         color = Color.White.copy(alpha = 0.7f),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(bottom = spacing.extraSmall)

@@ -45,8 +45,6 @@ import io.github.elli0t0.phone.R
 import io.github.elli0t0.phone.core.design.LocalSpacing
 import io.github.elli0t0.phone.core.design.PhoneDimens
 import io.github.elli0t0.phone.feature.setup.SetupChecklist
-import io.github.elli0t0.phone.data.settings.model.AccentPreset
-import io.github.elli0t0.phone.data.settings.model.AccentChoice
 import io.github.elli0t0.phone.data.settings.model.accentChoice
 import kotlin.math.roundToInt
 import io.github.elli0t0.phone.data.settings.model.AppSettings
@@ -98,19 +96,6 @@ fun AppearanceCard(
             SettingsListDivider()
             Spacer(modifier = Modifier.height(spacing.small))
 
-            // Glass-only: hidden in Minimal mode, not greyed out.
-            if (!settings.minimalMode) {
-                SettingsRow(
-                    title = stringResource(id = R.string.settings_app_style),
-                    subtitle = settings.appStyle.label,
-                    onClick = { dialogs.showAppStylePage = true }
-                )
-
-                Spacer(modifier = Modifier.height(spacing.small))
-                SettingsListDivider()
-                Spacer(modifier = Modifier.height(spacing.small))
-            }
-
             SettingsRow(
                 title = stringResource(id = R.string.settings_theme),
                 searchId = "theme",
@@ -121,37 +106,6 @@ fun AppearanceCard(
             Spacer(modifier = Modifier.height(spacing.small))
             SettingsListDivider()
             Spacer(modifier = Modifier.height(spacing.small))
-
-            // Glass-only: hidden in Minimal mode, not greyed out.
-            if (!settings.minimalMode) {
-                SettingsRow(
-                    title = stringResource(id = R.string.settings_accent_color),
-                    searchId = "accent",
-                    subtitle = when (settings.accentChoice) {
-                        AccentChoice.DYNAMIC -> stringResource(id = R.string.settings_dynamic_color)
-                        AccentChoice.PRESETS -> AccentPreset.entries.find { it.colorValue == settings.accentColor }?.label
-                            ?: stringResource(id = R.string.settings_custom_color)
-                        AccentChoice.CUSTOM -> stringResource(id = R.string.settings_custom_color)
-                    },
-                    onClick = { dialogs.showAccentDialog = true }
-                )
-
-                Spacer(modifier = Modifier.height(spacing.small))
-                SettingsListDivider()
-                Spacer(modifier = Modifier.height(spacing.small))
-
-                SettingsSwitchRow(
-                    title = stringResource(id = R.string.settings_pure_black),
-                    searchId = "pure_black",
-                    subtitle = stringResource(id = R.string.settings_pure_black_desc),
-                    checked = settings.pureBlackDarkMode,
-                    onCheckedChange = { viewModel.onPureBlackDarkModeChanged(it) }
-                )
-
-                Spacer(modifier = Modifier.height(spacing.small))
-                SettingsListDivider()
-                Spacer(modifier = Modifier.height(spacing.small))
-            }
 
             // Font size scale
             Column(modifier = Modifier.fillMaxWidth().searchHighlight("font_scale")) {
@@ -229,30 +183,20 @@ fun AppearanceCard(
 
             }
 
-            // Glass-only: hidden in Minimal mode, not greyed out.
-            // The divider above the block lives inside the if, so
+            // Glass-only: the whole Customize page lives in Glass.
+            // The divider above the row lives inside the if, so
             // Minimal does not end the card on a dangling divider.
             if (!settings.minimalMode) {
                 Spacer(modifier = Modifier.height(spacing.small))
                 SettingsListDivider()
                 Spacer(modifier = Modifier.height(spacing.small))
 
-                SettingsRow(
-                    title = stringResource(id = R.string.settings_header_size),
-                    searchId = "header_size",
-                    subtitle = settings.headerSize.label,
-                    onClick = { dialogs.showHeaderSizeDialog = true }
-                )
-
-                Spacer(modifier = Modifier.height(spacing.small))
-                SettingsListDivider()
-                Spacer(modifier = Modifier.height(spacing.small))
-
-                SettingsRow(
-                    title = stringResource(id = R.string.settings_app_background),
-                    searchId = "app_background",
-                    subtitle = settings.appBackground.label,
-                    onClick = { dialogs.showAppBackgroundPage = true }
+                SettingsNavRow(
+                    iconRes = R.drawable.ic_filter,
+                    title = stringResource(id = R.string.settings_customize_look),
+                    searchId = "customize_look",
+                    subtitle = "${settings.glassIntensity.label} · ${settings.appBackground.label}",
+                    onClick = { dialogs.showGlassCustomizePage = true }
                 )
             }
         }

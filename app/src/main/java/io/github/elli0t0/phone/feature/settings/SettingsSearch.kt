@@ -54,7 +54,7 @@ import io.github.elli0t0.phone.data.settings.model.AnimationOption
 enum class SettingsPage {
     MAIN,
     APPEARANCE,
-    GLASS,
+    GLASS_CUSTOMIZE,
     LAYOUT_NAV,
     KEYPAD,
     CALLS,
@@ -77,7 +77,7 @@ fun openSettingsPage(dialogs: SettingsDialogState, page: SettingsPage) {
     when (page) {
         SettingsPage.MAIN -> Unit
         SettingsPage.APPEARANCE -> dialogs.showAppearancePage = true
-        SettingsPage.GLASS -> dialogs.showGlassPage = true
+        SettingsPage.GLASS_CUSTOMIZE -> dialogs.showGlassCustomizePage = true
         SettingsPage.LAYOUT_NAV -> dialogs.showLayoutNavPage = true
         SettingsPage.KEYPAD -> dialogs.showKeypadPage = true
         SettingsPage.CALLS -> dialogs.showCallsPage = true
@@ -103,7 +103,7 @@ fun settingsPageIconRes(page: SettingsPage): Int = when (page) {
     SettingsPage.APP_STYLE,
     SettingsPage.KEYPAD_STYLE,
     SettingsPage.APP_BACKGROUND -> R.drawable.ic_settings
-    SettingsPage.GLASS,
+    SettingsPage.GLASS_CUSTOMIZE,
     SettingsPage.GLASS_STUDIO -> R.drawable.ic_filter
     SettingsPage.LAYOUT_NAV -> R.drawable.ic_fullscreen
     SettingsPage.KEYPAD -> R.drawable.ic_dialpad
@@ -133,7 +133,13 @@ data class SettingEntry(
     val anchor: String? = null,
     @StringRes val keywordsRes: Int = 0,
     /** Glass-only row/page: hidden from search results in Minimal mode. */
-    val glassOnly: Boolean = false
+    val glassOnly: Boolean = false,
+    /**
+     * A row that lives in two places: [page] in Glass mode,
+     * [minimalPage] in Minimal mode (the row stays in its old page
+     * there). Null for rows that live in one place.
+     */
+    val minimalPage: SettingsPage? = null
 )
 
 /** A registry entry with its strings resolved. */
@@ -186,6 +192,14 @@ fun searchSettings(
         if (minimalMode && e.entry.glassOnly) return@filter false
         val haystack = normalizeSearchText("${e.title} ${e.keywords} ${e.section}")
         tokens.all { haystack.contains(it) }
+    }.map { e ->
+        // A row that lives in two places opens its Minimal page in
+        // Minimal mode and its Glass page otherwise.
+        if (minimalMode && e.entry.minimalPage != null) {
+            e.copy(entry = e.entry.copy(page = e.entry.minimalPage))
+        } else {
+            e
+        }
     }.sortedWith(compareBy { e ->
         val title = normalizeSearchText(e.title)
         if (tokens.any { title.startsWith(it) }) 0 else 1
@@ -314,7 +328,7 @@ fun SettingsSearchResults(
 val allSettingEntries: List<SettingEntry> = listOf(
     // Main page rows.
     SettingEntry("nav_appearance", R.string.settings_cat_appearance, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "nav_appearance"),
-    SettingEntry("nav_glass", R.string.settings_cat_liquid_glass, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "nav_glass", glassOnly = true),
+    SettingEntry("customize_look", R.string.settings_customize_look, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "customize_look", glassOnly = true),
     SettingEntry("nav_layout_nav", R.string.settings_cat_layout_nav, R.string.settings_cat_layout_nav, SettingsPage.LAYOUT_NAV, anchor = "nav_layout_nav"),
     SettingEntry("nav_keypad", R.string.settings_cat_keypad, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "nav_keypad"),
     SettingEntry("nav_calls", R.string.settings_cat_calls, R.string.settings_cat_calls, SettingsPage.CALLS, anchor = "nav_calls"),
@@ -327,13 +341,13 @@ val allSettingEntries: List<SettingEntry> = listOf(
     // Appearance page.
     SettingEntry("minimal_mode", R.string.settings_minimal_mode, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "minimal_mode"),
     SettingEntry("language", R.string.settings_language, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "language"),
-    SettingEntry("app_style", R.string.settings_app_style, R.string.settings_cat_appearance, SettingsPage.APP_STYLE, glassOnly = true),
+    SettingEntry("app_style", R.string.settings_app_style, R.string.settings_cat_appearance, SettingsPage.GLASS_CUSTOMIZE, glassOnly = true),
     SettingEntry("theme", R.string.settings_theme, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "theme"),
-    SettingEntry("accent", R.string.settings_accent_color, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "accent", keywordsRes = R.string.search_keywords_dynamic_color, glassOnly = true),
-    SettingEntry("pure_black", R.string.settings_pure_black, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "pure_black", keywordsRes = R.string.search_keywords_pure_black, glassOnly = true),
+    SettingEntry("accent", R.string.settings_accent_color, R.string.settings_cat_appearance, SettingsPage.GLASS_CUSTOMIZE, anchor = "accent", keywordsRes = R.string.search_keywords_dynamic_color, glassOnly = true),
+    SettingEntry("pure_black", R.string.settings_pure_black, R.string.settings_cat_appearance, SettingsPage.GLASS_CUSTOMIZE, anchor = "pure_black", keywordsRes = R.string.search_keywords_pure_black, glassOnly = true),
     SettingEntry("font_scale", R.string.settings_font_scale, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "font_scale"),
-    SettingEntry("header_size", R.string.settings_header_size, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "header_size", glassOnly = true),
-    SettingEntry("app_background", R.string.settings_app_background, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "app_background", glassOnly = true),
+    SettingEntry("header_size", R.string.settings_header_size, R.string.settings_cat_appearance, SettingsPage.GLASS_CUSTOMIZE, anchor = "header_size", glassOnly = true),
+    SettingEntry("app_background", R.string.settings_app_background, R.string.settings_cat_appearance, SettingsPage.GLASS_CUSTOMIZE, anchor = "app_background", glassOnly = true),
     SettingEntry("background_intensity", R.string.settings_app_background_intensity, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "background_intensity", glassOnly = true),
     SettingEntry("background_colors", R.string.settings_app_background_colors, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, glassOnly = true),
     SettingEntry("background_scenes", R.string.settings_app_background_scenes, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, glassOnly = true),
@@ -357,19 +371,19 @@ val allSettingEntries: List<SettingEntry> = listOf(
     SettingEntry("material_you_tint_sunrise", R.string.material_you_tint_sunrise, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_sunrise", glassOnly = true),
     SettingEntry("material_you_tint_nebula", R.string.material_you_tint_nebula, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_nebula", glassOnly = true),
     // Liquid glass page.
-    SettingEntry("glass_master", R.string.settings_cat_liquid_glass, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "glass_master", glassOnly = true),
-    SettingEntry("glass_intensity", R.string.settings_glass_intensity, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "glass_intensity", glassOnly = true),
-    SettingEntry("reduce_transparency", R.string.settings_reduce_transparency, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "reduce_transparency", glassOnly = true),
-    SettingEntry("glass_dynamic_highlights", R.string.settings_dynamic_highlights, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "glass_dynamic_highlights", glassOnly = true),
+    SettingEntry("glass_master", R.string.settings_cat_liquid_glass, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_CUSTOMIZE, anchor = "glass_master", glassOnly = true),
+    SettingEntry("glass_intensity", R.string.settings_glass_intensity, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_CUSTOMIZE, anchor = "glass_intensity", glassOnly = true),
+    SettingEntry("reduce_transparency", R.string.settings_reduce_transparency, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_CUSTOMIZE, anchor = "reduce_transparency", glassOnly = true),
+    SettingEntry("glass_dynamic_highlights", R.string.settings_dynamic_highlights, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_CUSTOMIZE, anchor = "glass_dynamic_highlights", glassOnly = true),
     SettingEntry("glass_studio", R.string.settings_glass_studio, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, glassOnly = true),
     // Layout & navigation page.
-    SettingEntry("list_density", R.string.settings_list_density, R.string.settings_cat_layout_nav, SettingsPage.LAYOUT_NAV, anchor = "list_density"),
-    SettingEntry("keypad_style", R.string.settings_keypad_style, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "keypad_style", glassOnly = true),
-    SettingEntry("key_style", R.string.settings_key_style, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "key_style", glassOnly = true),
+    SettingEntry("list_density", R.string.settings_list_density, R.string.settings_cat_layout_nav, SettingsPage.GLASS_CUSTOMIZE, anchor = "list_density", minimalPage = SettingsPage.LAYOUT_NAV),
+    SettingEntry("keypad_style", R.string.settings_keypad_style, R.string.settings_cat_keypad, SettingsPage.GLASS_CUSTOMIZE, anchor = "keypad_style", glassOnly = true),
+    SettingEntry("key_style", R.string.settings_key_style, R.string.settings_cat_keypad, SettingsPage.GLASS_CUSTOMIZE, anchor = "key_style", glassOnly = true),
     SettingEntry("dialpad_tones", R.string.settings_dialpad_tones, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "dialpad_tones"),
     SettingEntry("quick_call", R.string.settings_quick_call, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "quick_call"),
     SettingEntry("quick_call_source", R.string.settings_quick_call_source, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "quick_call_source"),
-    SettingEntry("quick_call_style", R.string.settings_quick_call_style, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "quick_call_style"),
+    SettingEntry("quick_call_style", R.string.settings_quick_call_style, R.string.settings_cat_keypad, SettingsPage.GLASS_CUSTOMIZE, anchor = "quick_call_style"),
     SettingEntry("quick_call_count", R.string.settings_quick_call_count, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "quick_call_count"),
     SettingEntry("quick_call_reset_hidden", R.string.settings_quick_call_reset_hidden, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "quick_call_reset_hidden"),
     SettingEntry("speed_dial", R.string.settings_speed_dial, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "speed_dial"),
@@ -377,18 +391,18 @@ val allSettingEntries: List<SettingEntry> = listOf(
     SettingEntry("speed_dial_show_on_keys", R.string.settings_speed_dial_show_on_keys, R.string.settings_cat_keypad, SettingsPage.SPEED_DIAL, anchor = "speed_dial_show_on_keys"),
     SettingEntry("swipe_actions", R.string.settings_swipe_actions, R.string.settings_cat_layout_nav, SettingsPage.LAYOUT_NAV, anchor = "swipe_actions", keywordsRes = R.string.search_keywords_swipe_actions),
     SettingEntry("default_tab", R.string.settings_default_tab, R.string.settings_cat_layout_nav, SettingsPage.LAYOUT_NAV, anchor = "default_tab"),
-    SettingEntry("bottom_labels", R.string.settings_bottom_labels, R.string.settings_cat_layout_nav, SettingsPage.LAYOUT_NAV, anchor = "bottom_labels"),
-    SettingEntry("bottom_bar_style", R.string.settings_bottom_bar_style, R.string.settings_cat_layout_nav, SettingsPage.LAYOUT_NAV, anchor = "bottom_bar_style", keywordsRes = R.string.search_keywords_bottom_bar),
-    SettingEntry("bottom_bar_size", R.string.settings_bottom_bar_size, R.string.settings_cat_layout_nav, SettingsPage.LAYOUT_NAV, anchor = "bottom_bar_size"),
-    SettingEntry("bottom_bar_shrink", R.string.settings_bottom_bar_shrink, R.string.settings_cat_layout_nav, SettingsPage.LAYOUT_NAV, anchor = "bottom_bar_shrink"),
-    SettingEntry("animations", R.string.settings_animations, R.string.settings_cat_layout_nav, SettingsPage.LAYOUT_NAV, anchor = "animations", keywordsRes = R.string.search_keywords_animations),
+    SettingEntry("bottom_labels", R.string.settings_bottom_labels, R.string.settings_cat_layout_nav, SettingsPage.GLASS_CUSTOMIZE, anchor = "bottom_labels", glassOnly = true),
+    SettingEntry("bottom_bar_style", R.string.settings_bottom_bar_style, R.string.settings_cat_layout_nav, SettingsPage.GLASS_CUSTOMIZE, anchor = "bottom_bar_style", glassOnly = true, keywordsRes = R.string.search_keywords_bottom_bar),
+    SettingEntry("bottom_bar_size", R.string.settings_bottom_bar_size, R.string.settings_cat_layout_nav, SettingsPage.GLASS_CUSTOMIZE, anchor = "bottom_bar_size", glassOnly = true),
+    SettingEntry("bottom_bar_shrink", R.string.settings_bottom_bar_shrink, R.string.settings_cat_layout_nav, SettingsPage.GLASS_CUSTOMIZE, anchor = "bottom_bar_shrink", glassOnly = true),
+    SettingEntry("animations", R.string.settings_animations, R.string.settings_cat_layout_nav, SettingsPage.GLASS_CUSTOMIZE, anchor = "animations", keywordsRes = R.string.search_keywords_animations, minimalPage = SettingsPage.LAYOUT_NAV),
     // Calls page.
     SettingEntry("block_numbers", R.string.settings_block_numbers, R.string.settings_cat_calls, SettingsPage.BLOCKED_NUMBERS, keywordsRes = R.string.search_keywords_block_numbers),
     SettingEntry("supplementary", R.string.settings_supplementary, R.string.settings_cat_calls, SettingsPage.CALLS, anchor = "supplementary"),
     SettingEntry("call_waiting", R.string.settings_call_waiting, R.string.settings_cat_calls, SettingsPage.CALLS, anchor = "call_waiting", keywordsRes = R.string.search_keywords_call_waiting),
     SettingEntry("call_display", R.string.settings_call_display, R.string.settings_cat_calls, SettingsPage.CALLS, anchor = "call_display"),
-    SettingEntry("answer_style", R.string.settings_answer_style, R.string.settings_cat_calls, SettingsPage.ANSWER_STYLE),
-    SettingEntry("call_background", R.string.settings_call_background, R.string.settings_cat_calls, SettingsPage.CALL_BACKGROUND),
+    SettingEntry("answer_style", R.string.settings_answer_style, R.string.settings_cat_calls, SettingsPage.GLASS_CUSTOMIZE, minimalPage = SettingsPage.CALLS),
+    SettingEntry("call_background", R.string.settings_call_background, R.string.settings_cat_calls, SettingsPage.GLASS_CUSTOMIZE, minimalPage = SettingsPage.CALLS),
     SettingEntry("default_sim", R.string.settings_default_sim, R.string.settings_cat_calls, SettingsPage.CALLS, anchor = "default_sim", keywordsRes = R.string.search_keywords_default_sim),
     SettingEntry("quick_decline", R.string.settings_quick_decline, R.string.settings_cat_calls, SettingsPage.CALLS, anchor = "quick_decline", keywordsRes = R.string.search_keywords_quick_decline),
     SettingEntry("confirm_call", R.string.settings_confirm_call, R.string.settings_cat_calls, SettingsPage.CALLS, anchor = "confirm_call"),

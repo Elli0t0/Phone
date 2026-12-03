@@ -32,6 +32,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,7 +82,7 @@ fun BlockedNumbersScreen(
     if (showAddDialog) {
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            title = { Text(text = stringResource(id = R.string.blocked_numbers_add)) },
+            title = { Text(text = stringResource(id = R.string.blocked_numbers_add), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
             text = {
                 Column {
                     OutlinedTextField(
@@ -100,7 +101,8 @@ fun BlockedNumbersScreen(
                             text = stringResource(id = R.string.blocked_numbers_invalid),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(top = 4.dp)
+                            modifier = Modifier.padding(top = 4.dp).fillMaxWidth(),
+                            textAlign = TextAlign.Start
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {

@@ -26,6 +26,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -88,8 +89,8 @@ fun SettingsDialogs(
 if (dialogs.showResetDialog) {
     AlertDialog(
         onDismissRequest = { dialogs.showResetDialog = false },
-        title = { Text(text = stringResource(id = R.string.settings_reset_dialog_title)) },
-        text = { Text(text = stringResource(id = R.string.settings_reset_dialog_message)) },
+        title = { Text(text = stringResource(id = R.string.settings_reset_dialog_title), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
+        text = { Text(text = stringResource(id = R.string.settings_reset_dialog_message), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
         confirmButton = {
             Button(
                 onClick = {
@@ -112,7 +113,7 @@ if (dialogs.showResetDialog) {
 if (dialogs.showCustomColorDialog) {
     AlertDialog(
         onDismissRequest = { dialogs.showCustomColorDialog = false },
-        title = { Text(text = stringResource(id = R.string.settings_custom_color_dialog_title)) },
+        title = { Text(text = stringResource(id = R.string.settings_custom_color_dialog_title), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
         text = {
             Column {
                 OutlinedTextField(
@@ -130,7 +131,8 @@ if (dialogs.showCustomColorDialog) {
                         text = stringResource(id = R.string.settings_invalid_hex),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = PhoneDimens.settingsErrorTextTopPadding)
+                        modifier = Modifier.padding(top = PhoneDimens.settingsErrorTextTopPadding).fillMaxWidth(),
+                        textAlign = TextAlign.Start
                     )
                 }
             }
@@ -229,7 +231,7 @@ if (dialogs.showAccentDialog) {
 if (dialogs.showAccentPresetsDialog) {
     AlertDialog(
         onDismissRequest = { dialogs.showAccentPresetsDialog = false },
-        title = { Text(text = stringResource(id = R.string.settings_accent_color)) },
+        title = { Text(text = stringResource(id = R.string.settings_accent_color), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
         text = {
             Column {
                 WrappingRow(

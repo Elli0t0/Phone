@@ -30,14 +30,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.elli0t0.phone.R
 import io.github.elli0t0.phone.core.design.LocalAppSettings
+import io.github.elli0t0.phone.core.design.LocalMinimal
 import io.github.elli0t0.phone.core.design.LocalSpacing
 import io.github.elli0t0.phone.core.design.Motion
+import io.github.elli0t0.phone.core.design.minimalPalette
 import io.github.elli0t0.phone.core.design.PhoneDimens
 import io.github.elli0t0.phone.core.design.SwitchGreenTrack
 import io.github.elli0t0.phone.core.design.SwitchGreenUncheckedTrack
@@ -110,6 +114,12 @@ fun AppSwitch(
         },
         animationSpec = thumbSpec
     )
+    // Minimal: the track must never be white-on-white. In Minimal
+    // colorScheme.primary is the palette text (white in dark), and
+    // the thumb is white too, so ON looked fully white. The Minimal
+    // track is green when on, dimmed secondary when off.
+    val minimal = LocalMinimal.current
+    val palette = minimalPalette()
     Box(
         modifier = modifier
             .size(
@@ -118,12 +128,13 @@ fun AppSwitch(
             )
             .clip(RoundedCornerShape(PhoneDimens.settingsSwitchCornerPercent))
             .background(
-                if (LocalAppSettings.current.effectiveStyle.switch == SwitchStyle.GREEN) {
-                    if (checked) SwitchGreenTrack else SwitchGreenUncheckedTrack
-                } else if (checked) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.surfaceVariant
+                when {
+                    minimal -> if (checked) palette.callGreen else palette.secondary.copy(alpha = 0.4f)
+                    LocalAppSettings.current.effectiveStyle.switch == SwitchStyle.GREEN -> {
+                        if (checked) SwitchGreenTrack else SwitchGreenUncheckedTrack
+                    }
+                    checked -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.surfaceVariant
                 }
             )
             .toggleable(
@@ -137,6 +148,15 @@ fun AppSwitch(
             modifier = Modifier
                 .offset(x = thumbOffset)
                 .size(PhoneDimens.settingsSwitchThumbSize)
+                // A white thumb on the light Minimal track is hard to
+                // see without a shadow; dark Minimal needs none.
+                .then(
+                    if (minimal && palette.bg.luminance() > 0.5f) {
+                        Modifier.shadow(elevation = 2.dp, shape = CircleShape)
+                    } else {
+                        Modifier
+                    }
+                )
                 .clip(CircleShape)
                 .background(Color.White)
         )

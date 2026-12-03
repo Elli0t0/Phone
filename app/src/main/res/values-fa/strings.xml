@@ -589,6 +589,14 @@
     <string name="settings_pure_black_desc">در تم تیره از پس‌زمینه‌های مشکی واقعی OLED استفاده شود</string>
     <string name="settings_font_scale">مقیاس اندازه قلم</string>
     <string name="settings_cat_liquid_glass">شیشه مایع</string>
+    <string name="settings_customize_look">شخصی‌سازی ظاهر</string>
+    <string name="customize_theme_color">تم و رنگ</string>
+    <string name="customize_background">پس‌زمینه</string>
+    <string name="customize_bottom_bar">نوار پایین</string>
+    <string name="customize_keypad_look">ظاهر صفحه‌کلید</string>
+    <string name="customize_lists_cards">فهرست‌ها و کارت‌ها</string>
+    <string name="customize_call_screen">ظاهر صفحه تماس</string>
+    <string name="customize_motion">حرکت</string>
     <string name="settings_glass_bottom_bar">نوار پایینی</string>
     <string name="settings_glass_bottom_bar_desc">نوار شیشه‌ای و نشانگر کشویی زبانه شیشه‌ای</string>
     <string name="settings_glass_headers">سربرگ‌ها</string>

@@ -47,6 +47,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -178,16 +179,20 @@ DetailGlassCard(
                         textDirection = TextDirection.Content
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Start,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
                 )
                 val primaryNumber = contact.phones.firstOrNull()?.number
                 if (!primaryNumber.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(spacing.extraSmall))
                     Text(
                         text = bidiWrap(primaryNumber),
-                        style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
                 if (!contact.organization.isNullOrBlank()) {
@@ -195,7 +200,9 @@ DetailGlassCard(
                     Text(
                         text = bidiWrapName(contact.organization),
                         style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }

@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import io.github.elli0t0.phone.core.design.PhoneBottomSheet
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import io.github.elli0t0.phone.R
 import io.github.elli0t0.phone.core.design.LocalSpacing
 import io.github.elli0t0.phone.core.design.LocalAppSettings
@@ -64,7 +65,10 @@ fun SettingsSectionHeader(title: String) {
         text = title,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-        modifier = Modifier.padding(vertical = PhoneDimens.settingsSectionHeaderVerticalPadding)
+        textAlign = TextAlign.Start,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = PhoneDimens.settingsSectionHeaderVerticalPadding)
     )
 }
 
@@ -127,13 +131,17 @@ fun SettingsRow(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            color = titleColor
+            color = titleColor,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.fillMaxWidth()
         )
         if (subtitle != null) {
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.60f)
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.60f),
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -179,13 +187,17 @@ fun SettingsNavRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = titleColor
+                color = titleColor,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.60f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.60f),
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
@@ -223,13 +235,17 @@ fun SettingsSwitchRow(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = if (dimmed) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                    else MaterialTheme.colorScheme.onSurface
+                    else MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.60f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.60f),
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
@@ -254,7 +270,7 @@ fun <T> SettingsChoiceDialog(
     val lightHaptic = rememberLightHaptic()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = title) },
+        title = { Text(text = title, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth()) },
         text = {
             Column {
                 options.forEach { (label, value) ->
@@ -277,7 +293,9 @@ fun <T> SettingsChoiceDialog(
                         Spacer(modifier = Modifier.width(PhoneDimens.settingsChoiceOptionGap))
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.bodyLarge
+                            style = MaterialTheme.typography.bodyLarge,
+                            textAlign = TextAlign.Start,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
@@ -497,7 +515,9 @@ fun UssdSimPickerDialog(
                     Text(
                         text = sim.label,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -529,7 +549,7 @@ fun UssdSimPickerDialog(
         AlertDialog(
             onDismissRequest = onDismiss,
             title = {
-                Text(text = stringResource(id = R.string.call_sim_picker_title))
+                Text(text = stringResource(id = R.string.call_sim_picker_title), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
             },
             text = {
                 Column {
@@ -561,7 +581,7 @@ fun QuickDeclineMessagesDialog(
     var message5 by remember { mutableStateOf(initialMessages.getOrNull(4) ?: "") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(id = R.string.settings_quick_decline)) },
+        title = { Text(text = stringResource(id = R.string.settings_quick_decline), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(PhoneDimens.settingsChoiceOptionGap)) {
                 OutlinedTextField(

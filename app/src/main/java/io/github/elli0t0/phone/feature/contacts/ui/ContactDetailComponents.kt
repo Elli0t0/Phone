@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -137,7 +138,9 @@ fun PhotoCropPreviewDialog(
         title = {
             Text(
                 text = stringResource(id = R.string.photo_crop_preview_title),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Start
             )
         },
         text = {
@@ -221,7 +224,9 @@ fun ContactPhotoOptionsDialog(
         title = {
             Text(
                 text = stringResource(id = R.string.photo_preview_title),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Start
             )
         },
         text = {
@@ -276,7 +281,9 @@ fun SelectPhoneDialog(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Start
             )
         },
         text = {

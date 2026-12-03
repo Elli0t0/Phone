@@ -164,6 +164,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keypad page now uses the same dark-mode background as the other pages (it was a lighter gray).
 
+## [0.3.10] - 2026-12-03
+
+- Persian: the layout is always LTR, exactly like English — the keypad reads 1 2 3, the bottom bar order, swipes, back arrows and switches are all where they are in English. Only the text is Persian, and Persian text is right-aligned inside its own box (English stays left-aligned). Numbers (dialed digits, phone numbers, durations, dates) stay LTR and left-aligned in both languages. `supportsRtl` is now false and the locale still only picks the strings.
+- Minimal switches no longer go white-on-white: in Minimal the ON track is call green and the OFF track is the secondary color at 40% alpha, in both themes, with a subtle thumb shadow in light mode. The three switches in Recording settings use the same colors. Audit found no other invisible white-on-primary control in Minimal.
+- Glass mode gains one "Customize look" page (Appearance > Customize look) with eight sections: Theme & color, Background, Liquid glass, Bottom bar, Keypad look, Lists & cards, Call screen look, Motion. The separate Liquid glass row on the main Settings page is gone. Rows that also affect Minimal (List density, Animations, Answer style, Call background) stay in their old pages while Minimal is on and appear in the Customize page only in Glass. Settings search follows the same split: moved entries open the Customize page in Glass and the old page in Minimal, and glass-only entries stay hidden from Minimal search. Switching modes still resets nothing.
+
 ## [0.3.9] - 2026-12-03
 
 - Minimal is now the default look: fresh installs and any install with no stored mode open in Minimal. The "minimal_mode" key, its type and its backup/restore JSON are unchanged, and existing Glass users keep Glass.
