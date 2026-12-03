@@ -33,6 +33,8 @@ import io.github.elli0t0.phone.data.settings.model.AnswerStyle
 import io.github.elli0t0.phone.data.settings.model.AppSettings
 import io.github.elli0t0.phone.data.settings.model.BottomBarChoice
 import io.github.elli0t0.phone.data.settings.model.QuickCallStyle
+import io.github.elli0t0.phone.data.settings.model.accentChoice
+import io.github.elli0t0.phone.data.settings.model.bottomBarChoice
 import io.github.elli0t0.phone.navigation.InnerTopBar
 
 /**
