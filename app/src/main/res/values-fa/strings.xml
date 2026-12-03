@@ -19,7 +19,9 @@
     <string name="settings_cat_keypad">صفحه‌کلید</string>
     <string name="settings_minimal_mode">حالت مینیمال</string>
     <string name="settings_minimal_mode_desc">ظاهر پیش‌فرض گوشی</string>
-    <string name="settings_off_in_minimal_mode">در حالت مینیمال خاموش است</string>
+    <string name="mode_minimal">مینیمال</string>
+    <string name="mode_glass">شیشه‌ای</string>
+    <string name="mode_glass_desc">شیشه مایع با همه‌ی تنظیمات</string>
     <string name="settings_confirm_call">تأیید پیش از تماس</string>
     <string name="settings_confirm_call_desc">پیش از برقراری تماس، برگه‌ی «تماس با X؟» را نشان بده</string>
     <string name="confirm_call_title">تماس با %1$s؟</string>

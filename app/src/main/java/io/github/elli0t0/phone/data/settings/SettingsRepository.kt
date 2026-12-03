@@ -556,7 +556,7 @@ class DataStoreSettingsRepository(
         val spamSilenceUnknown = prefs[Keys.SPAM_SILENCE_UNKNOWN] ?: false
         val spamBlockedCount = prefs[Keys.SPAM_BLOCKED_COUNT] ?: 0L
         val showAdvancedSettings = prefs[Keys.SHOW_ADVANCED_SETTINGS] ?: false
-        val minimalMode = prefs[Keys.MINIMAL_MODE] ?: false
+        val minimalMode = prefs[Keys.MINIMAL_MODE] ?: true
         val confirmBeforeCall = prefs[Keys.CONFIRM_BEFORE_CALL] ?: false
         val vibrateOnAnswer = prefs[Keys.VIBRATE_ON_ANSWER] ?: true
         val duplicatesDismissed = prefs[Keys.DUPLICATES_DISMISSED] ?: false

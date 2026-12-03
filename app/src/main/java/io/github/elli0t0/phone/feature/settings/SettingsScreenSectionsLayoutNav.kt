@@ -193,37 +193,32 @@ fun KeypadCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(spacing.medium)) {
-            SettingsRow(
-                title = stringResource(id = R.string.settings_keypad_style),
-                searchId = "keypad_style",
-                subtitle = settings.keypadStyle.label,
-                onClick = { dialogs.showKeypadStylePage = true }
-            )
+            // Glass-only: hidden in Minimal mode, not greyed out.
+            // Keypad style and key style are already ignored in
+            // Minimal, so hiding them changes nothing there.
+            if (!settings.minimalMode) {
+                SettingsRow(
+                    title = stringResource(id = R.string.settings_keypad_style),
+                    searchId = "keypad_style",
+                    subtitle = settings.keypadStyle.label,
+                    onClick = { dialogs.showKeypadStylePage = true }
+                )
 
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
+                Spacer(modifier = Modifier.height(spacing.small))
+                SettingsListDivider()
+                Spacer(modifier = Modifier.height(spacing.small))
 
-            SettingsRow(
-                title = stringResource(id = R.string.settings_key_style),
-                searchId = "key_style",
-                titleColor = if (settings.minimalMode) {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-                subtitle = if (settings.minimalMode) {
-                    stringResource(id = R.string.settings_off_in_minimal_mode)
-                } else {
-                    settings.keyStyle.label
-                },
-                enabled = !settings.minimalMode,
-                onClick = { dialogs.showKeyStyleDialog = true }
-            )
+                SettingsRow(
+                    title = stringResource(id = R.string.settings_key_style),
+                    searchId = "key_style",
+                    subtitle = settings.keyStyle.label,
+                    onClick = { dialogs.showKeyStyleDialog = true }
+                )
 
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
+                Spacer(modifier = Modifier.height(spacing.small))
+                SettingsListDivider()
+                Spacer(modifier = Modifier.height(spacing.small))
+            }
 
             SettingsSwitchRow(
                 title = stringResource(id = R.string.settings_dialpad_tones),

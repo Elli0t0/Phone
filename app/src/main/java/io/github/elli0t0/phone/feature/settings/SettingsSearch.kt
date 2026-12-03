@@ -131,7 +131,9 @@ data class SettingEntry(
     @StringRes val sectionRes: Int,
     val page: SettingsPage,
     val anchor: String? = null,
-    @StringRes val keywordsRes: Int = 0
+    @StringRes val keywordsRes: Int = 0,
+    /** Glass-only row/page: hidden from search results in Minimal mode. */
+    val glassOnly: Boolean = false
 )
 
 /** A registry entry with its strings resolved. */
@@ -167,10 +169,13 @@ fun normalizeSearchText(text: String): String {
 /**
  * All query tokens must appear in title + keywords + section.
  * Title-prefix matches come first, registry order otherwise (stable).
+ * In Minimal mode, glass-only entries are filtered out first, so
+ * search can never open a hidden Glass page or row.
  */
 fun searchSettings(
     query: String,
-    entries: List<ResolvedSettingEntry>
+    entries: List<ResolvedSettingEntry>,
+    minimalMode: Boolean = false
 ): List<ResolvedSettingEntry> {
     val tokens = normalizeSearchText(query)
         .split(' ', '،', '؛')
@@ -178,6 +183,7 @@ fun searchSettings(
         .filter { it.isNotEmpty() }
     if (tokens.isEmpty()) return emptyList()
     return entries.filter { e ->
+        if (minimalMode && e.entry.glassOnly) return@filter false
         val haystack = normalizeSearchText("${e.title} ${e.keywords} ${e.section}")
         tokens.all { haystack.contains(it) }
     }.sortedWith(compareBy { e ->
@@ -308,7 +314,7 @@ fun SettingsSearchResults(
 val allSettingEntries: List<SettingEntry> = listOf(
     // Main page rows.
     SettingEntry("nav_appearance", R.string.settings_cat_appearance, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "nav_appearance"),
-    SettingEntry("nav_glass", R.string.settings_cat_liquid_glass, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "nav_glass"),
+    SettingEntry("nav_glass", R.string.settings_cat_liquid_glass, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "nav_glass", glassOnly = true),
     SettingEntry("nav_layout_nav", R.string.settings_cat_layout_nav, R.string.settings_cat_layout_nav, SettingsPage.LAYOUT_NAV, anchor = "nav_layout_nav"),
     SettingEntry("nav_keypad", R.string.settings_cat_keypad, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "nav_keypad"),
     SettingEntry("nav_calls", R.string.settings_cat_calls, R.string.settings_cat_calls, SettingsPage.CALLS, anchor = "nav_calls"),
@@ -321,45 +327,45 @@ val allSettingEntries: List<SettingEntry> = listOf(
     // Appearance page.
     SettingEntry("minimal_mode", R.string.settings_minimal_mode, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "minimal_mode"),
     SettingEntry("language", R.string.settings_language, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "language"),
-    SettingEntry("app_style", R.string.settings_app_style, R.string.settings_cat_appearance, SettingsPage.APP_STYLE),
+    SettingEntry("app_style", R.string.settings_app_style, R.string.settings_cat_appearance, SettingsPage.APP_STYLE, glassOnly = true),
     SettingEntry("theme", R.string.settings_theme, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "theme"),
-    SettingEntry("accent", R.string.settings_accent_color, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "accent", keywordsRes = R.string.search_keywords_dynamic_color),
-    SettingEntry("pure_black", R.string.settings_pure_black, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "pure_black", keywordsRes = R.string.search_keywords_pure_black),
+    SettingEntry("accent", R.string.settings_accent_color, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "accent", keywordsRes = R.string.search_keywords_dynamic_color, glassOnly = true),
+    SettingEntry("pure_black", R.string.settings_pure_black, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "pure_black", keywordsRes = R.string.search_keywords_pure_black, glassOnly = true),
     SettingEntry("font_scale", R.string.settings_font_scale, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "font_scale"),
-    SettingEntry("header_size", R.string.settings_header_size, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "header_size"),
-    SettingEntry("app_background", R.string.settings_app_background, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "app_background"),
-    SettingEntry("background_intensity", R.string.settings_app_background_intensity, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "background_intensity"),
-    SettingEntry("background_colors", R.string.settings_app_background_colors, R.string.settings_app_background, SettingsPage.APP_BACKGROUND),
-    SettingEntry("background_scenes", R.string.settings_app_background_scenes, R.string.settings_app_background, SettingsPage.APP_BACKGROUND),
-    SettingEntry("background_photo", R.string.settings_app_background_photo, R.string.settings_app_background, SettingsPage.APP_BACKGROUND),
-    SettingEntry("material_you_tint", R.string.settings_app_background_material_you, R.string.settings_app_background, SettingsPage.APP_BACKGROUND),
-    SettingEntry("material_you_tint_violet", R.string.material_you_tint_violet, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_violet"),
-    SettingEntry("material_you_tint_grape", R.string.material_you_tint_grape, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_grape"),
-    SettingEntry("material_you_tint_rose", R.string.material_you_tint_rose, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_rose"),
-    SettingEntry("material_you_tint_crimson", R.string.material_you_tint_crimson, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_crimson"),
-    SettingEntry("material_you_tint_coral", R.string.material_you_tint_coral, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_coral"),
-    SettingEntry("material_you_tint_amber", R.string.material_you_tint_amber, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_amber"),
-    SettingEntry("material_you_tint_gold", R.string.material_you_tint_gold, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_gold"),
-    SettingEntry("material_you_tint_lime", R.string.material_you_tint_lime, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_lime"),
-    SettingEntry("material_you_tint_emerald", R.string.material_you_tint_emerald, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_emerald"),
-    SettingEntry("material_you_tint_teal", R.string.material_you_tint_teal, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_teal"),
-    SettingEntry("material_you_tint_graphite", R.string.material_you_tint_graphite, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_graphite"),
-    SettingEntry("material_you_tint_mocha", R.string.material_you_tint_mocha, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_mocha"),
-    SettingEntry("material_you_tint_aurora", R.string.material_you_tint_aurora, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_aurora"),
-    SettingEntry("material_you_tint_dusk", R.string.material_you_tint_dusk, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_dusk"),
-    SettingEntry("material_you_tint_ocean_deep", R.string.material_you_tint_ocean_deep, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_ocean_deep"),
-    SettingEntry("material_you_tint_sunrise", R.string.material_you_tint_sunrise, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_sunrise"),
-    SettingEntry("material_you_tint_nebula", R.string.material_you_tint_nebula, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_nebula"),
+    SettingEntry("header_size", R.string.settings_header_size, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "header_size", glassOnly = true),
+    SettingEntry("app_background", R.string.settings_app_background, R.string.settings_cat_appearance, SettingsPage.APPEARANCE, anchor = "app_background", glassOnly = true),
+    SettingEntry("background_intensity", R.string.settings_app_background_intensity, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "background_intensity", glassOnly = true),
+    SettingEntry("background_colors", R.string.settings_app_background_colors, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, glassOnly = true),
+    SettingEntry("background_scenes", R.string.settings_app_background_scenes, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, glassOnly = true),
+    SettingEntry("background_photo", R.string.settings_app_background_photo, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, glassOnly = true),
+    SettingEntry("material_you_tint", R.string.settings_app_background_material_you, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, glassOnly = true),
+    SettingEntry("material_you_tint_violet", R.string.material_you_tint_violet, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_violet", glassOnly = true),
+    SettingEntry("material_you_tint_grape", R.string.material_you_tint_grape, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_grape", glassOnly = true),
+    SettingEntry("material_you_tint_rose", R.string.material_you_tint_rose, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_rose", glassOnly = true),
+    SettingEntry("material_you_tint_crimson", R.string.material_you_tint_crimson, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_crimson", glassOnly = true),
+    SettingEntry("material_you_tint_coral", R.string.material_you_tint_coral, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_coral", glassOnly = true),
+    SettingEntry("material_you_tint_amber", R.string.material_you_tint_amber, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_amber", glassOnly = true),
+    SettingEntry("material_you_tint_gold", R.string.material_you_tint_gold, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_gold", glassOnly = true),
+    SettingEntry("material_you_tint_lime", R.string.material_you_tint_lime, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_lime", glassOnly = true),
+    SettingEntry("material_you_tint_emerald", R.string.material_you_tint_emerald, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_emerald", glassOnly = true),
+    SettingEntry("material_you_tint_teal", R.string.material_you_tint_teal, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_teal", glassOnly = true),
+    SettingEntry("material_you_tint_graphite", R.string.material_you_tint_graphite, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_graphite", glassOnly = true),
+    SettingEntry("material_you_tint_mocha", R.string.material_you_tint_mocha, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_mocha", glassOnly = true),
+    SettingEntry("material_you_tint_aurora", R.string.material_you_tint_aurora, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_aurora", glassOnly = true),
+    SettingEntry("material_you_tint_dusk", R.string.material_you_tint_dusk, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_dusk", glassOnly = true),
+    SettingEntry("material_you_tint_ocean_deep", R.string.material_you_tint_ocean_deep, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_ocean_deep", glassOnly = true),
+    SettingEntry("material_you_tint_sunrise", R.string.material_you_tint_sunrise, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_sunrise", glassOnly = true),
+    SettingEntry("material_you_tint_nebula", R.string.material_you_tint_nebula, R.string.settings_app_background, SettingsPage.APP_BACKGROUND, anchor = "material_you_tint_nebula", glassOnly = true),
     // Liquid glass page.
-    SettingEntry("glass_master", R.string.settings_cat_liquid_glass, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "glass_master"),
-    SettingEntry("glass_intensity", R.string.settings_glass_intensity, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "glass_intensity"),
-    SettingEntry("reduce_transparency", R.string.settings_reduce_transparency, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "reduce_transparency"),
-    SettingEntry("glass_dynamic_highlights", R.string.settings_dynamic_highlights, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "glass_dynamic_highlights"),
-    SettingEntry("glass_studio", R.string.settings_glass_studio, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO),
+    SettingEntry("glass_master", R.string.settings_cat_liquid_glass, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "glass_master", glassOnly = true),
+    SettingEntry("glass_intensity", R.string.settings_glass_intensity, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "glass_intensity", glassOnly = true),
+    SettingEntry("reduce_transparency", R.string.settings_reduce_transparency, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "reduce_transparency", glassOnly = true),
+    SettingEntry("glass_dynamic_highlights", R.string.settings_dynamic_highlights, R.string.settings_cat_liquid_glass, SettingsPage.GLASS, anchor = "glass_dynamic_highlights", glassOnly = true),
+    SettingEntry("glass_studio", R.string.settings_glass_studio, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, glassOnly = true),
     // Layout & navigation page.
     SettingEntry("list_density", R.string.settings_list_density, R.string.settings_cat_layout_nav, SettingsPage.LAYOUT_NAV, anchor = "list_density"),
-    SettingEntry("keypad_style", R.string.settings_keypad_style, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "keypad_style"),
-    SettingEntry("key_style", R.string.settings_key_style, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "key_style"),
+    SettingEntry("keypad_style", R.string.settings_keypad_style, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "keypad_style", glassOnly = true),
+    SettingEntry("key_style", R.string.settings_key_style, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "key_style", glassOnly = true),
     SettingEntry("dialpad_tones", R.string.settings_dialpad_tones, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "dialpad_tones"),
     SettingEntry("quick_call", R.string.settings_quick_call, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "quick_call"),
     SettingEntry("quick_call_source", R.string.settings_quick_call_source, R.string.settings_cat_keypad, SettingsPage.KEYPAD, anchor = "quick_call_source"),
@@ -396,20 +402,20 @@ val allSettingEntries: List<SettingEntry> = listOf(
     SettingEntry("about_phone", R.string.settings_about_phone, R.string.settings_cat_about, SettingsPage.ABOUT, anchor = "about_phone"),
     SettingEntry("update_check", R.string.update_check_title, R.string.settings_cat_about, SettingsPage.ABOUT, anchor = "update_check"),
     // App style screen.
-    SettingEntry("style_font", R.string.settings_font_style, R.string.settings_cat_appearance, SettingsPage.APP_STYLE, anchor = "style_font"),
-    SettingEntry("style_card", R.string.settings_card_style, R.string.settings_cat_appearance, SettingsPage.APP_STYLE, anchor = "style_card"),
-    SettingEntry("style_switch", R.string.settings_switch_style, R.string.settings_cat_appearance, SettingsPage.APP_STYLE, anchor = "style_switch"),
+    SettingEntry("style_font", R.string.settings_font_style, R.string.settings_cat_appearance, SettingsPage.APP_STYLE, anchor = "style_font", glassOnly = true),
+    SettingEntry("style_card", R.string.settings_card_style, R.string.settings_cat_appearance, SettingsPage.APP_STYLE, anchor = "style_card", glassOnly = true),
+    SettingEntry("style_switch", R.string.settings_switch_style, R.string.settings_cat_appearance, SettingsPage.APP_STYLE, anchor = "style_switch", glassOnly = true),
     // Glass Studio screen.
-    SettingEntry("studio_blur", R.string.settings_glass_blur_amount, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_blur"),
-    SettingEntry("studio_tint", R.string.settings_glass_tint, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_tint"),
-    SettingEntry("studio_richness", R.string.settings_glass_richness, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_richness"),
-    SettingEntry("studio_edge_light", R.string.settings_edge_light, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_edge_light"),
-    SettingEntry("studio_dynamic_highlights", R.string.settings_dynamic_highlights, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_dynamic_highlights"),
-    SettingEntry("studio_edge_refraction", R.string.settings_edge_refraction, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_edge_refraction"),
-    SettingEntry("studio_droplet_stretch", R.string.settings_droplet_stretch, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_droplet_stretch"),
-    SettingEntry("studio_haptic", R.string.settings_glass_haptic, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_haptic"),
-    SettingEntry("studio_switch_style", R.string.settings_switch_style, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_switch_style"),
-    SettingEntry("studio_reset", R.string.settings_glass_reset, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_reset"),
+    SettingEntry("studio_blur", R.string.settings_glass_blur_amount, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_blur", glassOnly = true),
+    SettingEntry("studio_tint", R.string.settings_glass_tint, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_tint", glassOnly = true),
+    SettingEntry("studio_richness", R.string.settings_glass_richness, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_richness", glassOnly = true),
+    SettingEntry("studio_edge_light", R.string.settings_edge_light, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_edge_light", glassOnly = true),
+    SettingEntry("studio_dynamic_highlights", R.string.settings_dynamic_highlights, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_dynamic_highlights", glassOnly = true),
+    SettingEntry("studio_edge_refraction", R.string.settings_edge_refraction, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_edge_refraction", glassOnly = true),
+    SettingEntry("studio_droplet_stretch", R.string.settings_droplet_stretch, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_droplet_stretch", glassOnly = true),
+    SettingEntry("studio_haptic", R.string.settings_glass_haptic, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_haptic", glassOnly = true),
+    SettingEntry("studio_switch_style", R.string.settings_switch_style, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_switch_style", glassOnly = true),
+    SettingEntry("studio_reset", R.string.settings_glass_reset, R.string.settings_cat_liquid_glass, SettingsPage.GLASS_STUDIO, anchor = "studio_reset", glassOnly = true),
     // Call background screen (studio groups).
     SettingEntry("studio_layout_preset", R.string.studio_layout_preset, R.string.settings_cat_calls, SettingsPage.CALL_BACKGROUND, anchor = "studio_layout_preset"),
     SettingEntry("studio_answer_side", R.string.studio_answer_side, R.string.settings_cat_calls, SettingsPage.CALL_BACKGROUND, anchor = "studio_answer_side"),

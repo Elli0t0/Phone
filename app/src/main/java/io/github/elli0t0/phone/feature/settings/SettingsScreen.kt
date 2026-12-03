@@ -469,27 +469,20 @@ fun SettingsScreen(
                         SettingsListDivider()
                         Spacer(modifier = Modifier.height(spacing.small))
 
-                        SettingsNavRow(
-                            iconRes = R.drawable.ic_filter,
-                            title = stringResource(id = R.string.settings_cat_liquid_glass),
-                            searchId = "nav_glass",
-                            titleColor = if (settings.minimalMode) {
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                            subtitle = if (settings.minimalMode) {
-                                stringResource(id = R.string.settings_off_in_minimal_mode)
-                            } else {
-                                glassSubtitle
-                            },
-                            enabled = !settings.minimalMode,
-                            onClick = { dialogs.showGlassPage = true }
-                        )
+                        // Glass-only: hidden in Minimal mode, not greyed out.
+                        if (!settings.minimalMode) {
+                            SettingsNavRow(
+                                iconRes = R.drawable.ic_filter,
+                                title = stringResource(id = R.string.settings_cat_liquid_glass),
+                                searchId = "nav_glass",
+                                subtitle = glassSubtitle,
+                                onClick = { dialogs.showGlassPage = true }
+                            )
 
-                        Spacer(modifier = Modifier.height(spacing.small))
-                        SettingsListDivider()
-                        Spacer(modifier = Modifier.height(spacing.small))
+                            Spacer(modifier = Modifier.height(spacing.small))
+                            SettingsListDivider()
+                            Spacer(modifier = Modifier.height(spacing.small))
+                        }
 
                         SettingsNavRow(
                             iconRes = R.drawable.ic_fullscreen,
@@ -593,7 +586,7 @@ fun SettingsScreen(
                 val searchResults = if (debouncedQuery.isBlank()) {
                     emptyList()
                 } else {
-                    searchSettings(debouncedQuery, resolvedEntries)
+                    searchSettings(debouncedQuery, resolvedEntries, minimalMode = settings.minimalMode)
                 }
                 LazyColumn(
                     modifier = Modifier
@@ -652,7 +645,8 @@ fun SettingsScreen(
         )
     }
 
-    if (dialogs.showGlassPage) {
+    // Glass-only page: never renders in Minimal mode.
+    if (dialogs.showGlassPage && !settings.minimalMode) {
         GlassPage(
             settings = settings,
             viewModel = viewModel,

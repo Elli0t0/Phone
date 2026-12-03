@@ -1,6 +1,11 @@
 package io.github.elli0t0.phone.feature.settings
 import android.provider.Settings
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +37,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.elli0t0.phone.R
 import io.github.elli0t0.phone.core.design.LocalSpacing
@@ -70,12 +78,9 @@ fun AppearanceCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(spacing.medium)) {
-            SettingsSwitchRow(
-                title = stringResource(id = R.string.settings_minimal_mode),
-                searchId = "minimal_mode",
-                subtitle = stringResource(id = R.string.settings_minimal_mode_desc),
-                checked = settings.minimalMode,
-                onCheckedChange = { viewModel.onMinimalModeChanged(it) }
+            ModeChooser(
+                minimal = settings.minimalMode,
+                onChange = { viewModel.onMinimalModeChanged(it) }
             )
 
             Spacer(modifier = Modifier.height(spacing.small))
@@ -93,15 +98,18 @@ fun AppearanceCard(
             SettingsListDivider()
             Spacer(modifier = Modifier.height(spacing.small))
 
-            SettingsRow(
-                title = stringResource(id = R.string.settings_app_style),
-                subtitle = settings.appStyle.label,
-                onClick = { dialogs.showAppStylePage = true }
-            )
+            // Glass-only: hidden in Minimal mode, not greyed out.
+            if (!settings.minimalMode) {
+                SettingsRow(
+                    title = stringResource(id = R.string.settings_app_style),
+                    subtitle = settings.appStyle.label,
+                    onClick = { dialogs.showAppStylePage = true }
+                )
 
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
+                Spacer(modifier = Modifier.height(spacing.small))
+                SettingsListDivider()
+                Spacer(modifier = Modifier.height(spacing.small))
+            }
 
             SettingsRow(
                 title = stringResource(id = R.string.settings_theme),
@@ -114,33 +122,36 @@ fun AppearanceCard(
             SettingsListDivider()
             Spacer(modifier = Modifier.height(spacing.small))
 
-            SettingsRow(
-                title = stringResource(id = R.string.settings_accent_color),
-                searchId = "accent",
-                subtitle = when (settings.accentChoice) {
-                    AccentChoice.DYNAMIC -> stringResource(id = R.string.settings_dynamic_color)
-                    AccentChoice.PRESETS -> AccentPreset.entries.find { it.colorValue == settings.accentColor }?.label
-                        ?: stringResource(id = R.string.settings_custom_color)
-                    AccentChoice.CUSTOM -> stringResource(id = R.string.settings_custom_color)
-                },
-                onClick = { dialogs.showAccentDialog = true }
-            )
+            // Glass-only: hidden in Minimal mode, not greyed out.
+            if (!settings.minimalMode) {
+                SettingsRow(
+                    title = stringResource(id = R.string.settings_accent_color),
+                    searchId = "accent",
+                    subtitle = when (settings.accentChoice) {
+                        AccentChoice.DYNAMIC -> stringResource(id = R.string.settings_dynamic_color)
+                        AccentChoice.PRESETS -> AccentPreset.entries.find { it.colorValue == settings.accentColor }?.label
+                            ?: stringResource(id = R.string.settings_custom_color)
+                        AccentChoice.CUSTOM -> stringResource(id = R.string.settings_custom_color)
+                    },
+                    onClick = { dialogs.showAccentDialog = true }
+                )
 
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
+                Spacer(modifier = Modifier.height(spacing.small))
+                SettingsListDivider()
+                Spacer(modifier = Modifier.height(spacing.small))
 
-            SettingsSwitchRow(
-                title = stringResource(id = R.string.settings_pure_black),
-                searchId = "pure_black",
-                subtitle = stringResource(id = R.string.settings_pure_black_desc),
-                checked = settings.pureBlackDarkMode,
-                onCheckedChange = { viewModel.onPureBlackDarkModeChanged(it) }
-            )
+                SettingsSwitchRow(
+                    title = stringResource(id = R.string.settings_pure_black),
+                    searchId = "pure_black",
+                    subtitle = stringResource(id = R.string.settings_pure_black_desc),
+                    checked = settings.pureBlackDarkMode,
+                    onCheckedChange = { viewModel.onPureBlackDarkModeChanged(it) }
+                )
 
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
+                Spacer(modifier = Modifier.height(spacing.small))
+                SettingsListDivider()
+                Spacer(modifier = Modifier.height(spacing.small))
+            }
 
             // Font size scale
             Column(modifier = Modifier.fillMaxWidth().searchHighlight("font_scale")) {
@@ -217,48 +228,114 @@ fun AppearanceCard(
             )
 
             }
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
 
-            SettingsRow(
-                title = stringResource(id = R.string.settings_header_size),
-                searchId = "header_size",
-                titleColor = if (settings.minimalMode) {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-                subtitle = if (settings.minimalMode) {
-                    stringResource(id = R.string.settings_off_in_minimal_mode)
-                } else {
-                    settings.headerSize.label
-                },
-                enabled = !settings.minimalMode,
-                onClick = { dialogs.showHeaderSizeDialog = true }
-            )
+            // Glass-only: hidden in Minimal mode, not greyed out.
+            // The divider above the block lives inside the if, so
+            // Minimal does not end the card on a dangling divider.
+            if (!settings.minimalMode) {
+                Spacer(modifier = Modifier.height(spacing.small))
+                SettingsListDivider()
+                Spacer(modifier = Modifier.height(spacing.small))
 
-            Spacer(modifier = Modifier.height(spacing.small))
-            SettingsListDivider()
-            Spacer(modifier = Modifier.height(spacing.small))
+                SettingsRow(
+                    title = stringResource(id = R.string.settings_header_size),
+                    searchId = "header_size",
+                    subtitle = settings.headerSize.label,
+                    onClick = { dialogs.showHeaderSizeDialog = true }
+                )
 
-            SettingsRow(
-                title = stringResource(id = R.string.settings_app_background),
-                searchId = "app_background",
-                titleColor = if (settings.minimalMode) {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-                subtitle = if (settings.minimalMode) {
-                    stringResource(id = R.string.settings_off_in_minimal_mode)
-                } else {
-                    settings.appBackground.label
-                },
-                enabled = !settings.minimalMode,
-                onClick = { dialogs.showAppBackgroundPage = true }
-            )
+                Spacer(modifier = Modifier.height(spacing.small))
+                SettingsListDivider()
+                Spacer(modifier = Modifier.height(spacing.small))
+
+                SettingsRow(
+                    title = stringResource(id = R.string.settings_app_background),
+                    searchId = "app_background",
+                    subtitle = settings.appBackground.label,
+                    onClick = { dialogs.showAppBackgroundPage = true }
+                )
+            }
         }
+    }
+}
+
+/**
+ * Mode chooser (0.3.9): two side-by-side cards, Minimal and Glass,
+ * replacing the old Minimal mode switch. Styled like the keypad
+ * style tiles: the selected card gets a 2dp primary border and a
+ * primary title, the other a 1dp outline border.
+ */
+@Composable
+private fun ModeChooser(minimal: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .searchHighlight("minimal_mode"),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        ModeOption(
+            title = stringResource(R.string.mode_minimal),
+            description = stringResource(R.string.settings_minimal_mode_desc),
+            selected = minimal,
+            modifier = Modifier.weight(1f),
+            onClick = { onChange(true) }
+        )
+        ModeOption(
+            title = stringResource(R.string.mode_glass),
+            description = stringResource(R.string.mode_glass_desc),
+            selected = !minimal,
+            modifier = Modifier.weight(1f),
+            onClick = { onChange(false) }
+        )
+    }
+}
+
+@Composable
+private fun ModeOption(
+    title: String,
+    description: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val spacing = LocalSpacing.current
+    val borderColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.outlineVariant
+        },
+        animationSpec = tween(durationMillis = 280),
+        label = "modeBorderColor"
+    )
+    val borderWidth by animateDpAsState(
+        targetValue = if (selected) 2.dp else 1.dp,
+        animationSpec = tween(durationMillis = 280),
+        label = "modeBorderWidth"
+    )
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .border(borderWidth, borderColor, shape)
+            .clickable { onClick() }
+            .padding(spacing.medium),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -269,13 +346,8 @@ fun GlassCard(
     dialogs: SettingsDialogState,
     spacing: Spacing
 ) {
-    // Minimal mode ignores every glass surface (components branch
-    // on LocalMinimal), so these rows show the stored values dimmed
-    // with an "off" subtitle instead of their value while it is on,
-    // and they are not clickable.
-    val minimal = settings.minimalMode
-    val offSubtitle = stringResource(id = R.string.settings_off_in_minimal_mode)
-    val dimmedTitle = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+    // Glass-only page: hidden in Minimal mode (its entry row and its
+    // search entries are glass-only), so these rows are always live.
     Card(
         shape = settingsListCardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -285,11 +357,9 @@ fun GlassCard(
             SettingsSwitchRow(
                 title = stringResource(id = R.string.settings_cat_liquid_glass),
                 searchId = "glass_master",
-                subtitle = if (minimal) offSubtitle else stringResource(id = R.string.settings_glass_master_desc),
+                subtitle = stringResource(id = R.string.settings_glass_master_desc),
                 checked = settings.glassHeaders || settings.glassContactDetail ||
                     settings.glassCallScreens || settings.glassBottomBar,
-                dimmed = minimal,
-                enabled = !minimal,
                 onCheckedChange = { viewModel.onGlassMasterChanged(it) }
             )
 
@@ -300,9 +370,7 @@ fun GlassCard(
             SettingsRow(
                 title = stringResource(id = R.string.settings_glass_intensity),
                 searchId = "glass_intensity",
-                titleColor = if (minimal) dimmedTitle else MaterialTheme.colorScheme.onSurface,
-                subtitle = if (minimal) offSubtitle else settings.glassIntensity.label,
-                enabled = !minimal,
+                subtitle = settings.glassIntensity.label,
                 onClick = { dialogs.showGlassIntensityDialog = true }
             )
 
@@ -315,8 +383,6 @@ fun GlassCard(
                 searchId = "reduce_transparency",
                 subtitle = stringResource(id = R.string.settings_reduce_transparency_desc),
                 checked = settings.reduceTransparency,
-                dimmed = minimal,
-                enabled = !minimal,
                 onCheckedChange = { viewModel.onReduceTransparencyChanged(it) }
             )
 
@@ -327,10 +393,8 @@ fun GlassCard(
             SettingsSwitchRow(
                 title = stringResource(id = R.string.settings_dynamic_highlights),
                 searchId = "glass_dynamic_highlights",
-                subtitle = if (minimal) offSubtitle else stringResource(id = R.string.settings_dynamic_highlights_desc),
+                subtitle = stringResource(id = R.string.settings_dynamic_highlights_desc),
                 checked = settings.dynamicHighlights,
-                dimmed = minimal,
-                enabled = !minimal,
                 onCheckedChange = { viewModel.onDynamicHighlightsChanged(it) }
             )
 
@@ -340,9 +404,7 @@ fun GlassCard(
 
             SettingsRow(
                 title = stringResource(id = R.string.settings_glass_studio),
-                titleColor = if (minimal) dimmedTitle else MaterialTheme.colorScheme.onSurface,
-                subtitle = if (minimal) offSubtitle else stringResource(id = R.string.settings_glass_studio_desc),
-                enabled = !minimal,
+                subtitle = stringResource(id = R.string.settings_glass_studio_desc),
                 onClick = { dialogs.showGlassStudioPage = true }
             )
         }

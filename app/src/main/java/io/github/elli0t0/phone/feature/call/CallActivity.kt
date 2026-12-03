@@ -99,9 +99,8 @@ class CallActivity : ComponentActivity() {
         setContent {
             // Load the real settings before the first frame: a cold
             // start with AppSettings() as the initial value renders
-            // the first frames with minimalMode = false (glass
-            // circles on the in-call controls) even when the user
-            // runs Minimal mode.
+            // the first frames with minimalMode = true (the Minimal
+            // look) even when the user runs Glass mode.
             val initialSettings = remember {
                 runBlocking { app?.container?.settingsRepository?.settingsFlow?.first() }
                     ?: AppSettings()

@@ -18,15 +18,33 @@ class SettingsSearchTest {
         id: String,
         title: String,
         keywords: String = "",
-        section: String = ""
+        section: String = "",
+        glassOnly: Boolean = false
     ): ResolvedSettingEntry {
         val entry = SettingEntry(
             id = id,
             titleRes = 0,
             sectionRes = 0,
-            page = SettingsPage.MAIN
+            page = SettingsPage.MAIN,
+            glassOnly = glassOnly
         )
         return ResolvedSettingEntry(entry, title, keywords, section)
+    }
+
+    @Test
+    fun search_hidesGlassOnlyEntriesInMinimalMode() {
+        val entries = listOf(
+            resolved("glass_row", "Liquid glass", glassOnly = true),
+            resolved("plain_row", "Liquid glass")
+        )
+        assertEquals(
+            listOf("plain_row"),
+            searchSettings("glass", entries, minimalMode = true).map { it.entry.id }
+        )
+        assertEquals(
+            listOf("glass_row", "plain_row"),
+            searchSettings("glass", entries, minimalMode = false).map { it.entry.id }
+        )
     }
 
     @Test

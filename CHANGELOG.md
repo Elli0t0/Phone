@@ -164,6 +164,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Keypad page now uses the same dark-mode background as the other pages (it was a lighter gray).
 
+## [0.3.9] - 2026-12-03
+
+- Minimal is now the default look: fresh installs and any install with no stored mode open in Minimal. The "minimal_mode" key, its type and its backup/restore JSON are unchanged, and existing Glass users keep Glass.
+- Appearance now opens with a mode chooser instead of the Minimal mode switch: two side-by-side cards, Minimal ("Stock phone look") and Glass ("Liquid glass, fully customizable"), styled like the keypad style tiles (selected = 2dp primary border + primary title). Switching calls the existing setter and resets nothing — every stored Glass value (accent, background, glass intensity, …) stays exactly as it was.
+- In Minimal mode the Glass-only settings are hidden instead of greyed out: App style, Accent color, Pure black, Header size and App background in Appearance; the Liquid glass category row and its page; Keypad style and Key style. Language, Theme and Font size stay visible in both modes. The "Off in Minimal mode" greyed-row pattern and its string are gone (6 usages removed).
+- Settings search hides glass-only entries while Minimal is on (48 entries: all Glass, Glass Studio, App style, App background, keypad/key style rows), so a search result can never open a hidden page or row.
+
 ## [0.3.8] - 2026-11-30
 
 - Minimal Contacts: opening search now hides the tall title header and the duplicates card at once (was: header stayed until a query was typed, pushing everything ~125dp down and doubling the search icon).

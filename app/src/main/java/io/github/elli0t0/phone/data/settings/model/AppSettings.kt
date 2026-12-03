@@ -691,8 +691,8 @@ data class AppSettings(
     /** Minimal mode (0.18.10): the stock-dialer look. Components
      * branch on LocalMinimal (set from this flag at the root), so
      * the stored values are never overwritten and switching it off
-     * restores everything exactly. */
-    val minimalMode: Boolean = false,
+     * restores everything exactly. The default since 0.3.9. */
+    val minimalMode: Boolean = true,
     // Dismissed once, the duplicates banner moves into the Contacts
     // overflow menu; the favorites hint hides for good.
     // The banner hash replaces the boolean: the banner shows again

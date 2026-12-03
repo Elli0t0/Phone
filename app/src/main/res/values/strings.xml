@@ -504,7 +504,9 @@
     <string name="settings_cat_keypad">Keypad</string>
     <string name="settings_minimal_mode">Minimal mode</string>
     <string name="settings_minimal_mode_desc">Stock phone look</string>
-    <string name="settings_off_in_minimal_mode">Off in Minimal mode</string>
+    <string name="mode_minimal">Minimal</string>
+    <string name="mode_glass">Glass</string>
+    <string name="mode_glass_desc">Liquid glass, fully customizable</string>
     <string name="settings_confirm_call">Confirm before calling</string>
     <string name="settings_confirm_call_desc">Show a “Call X?” sheet before placing a call</string>
     <string name="confirm_call_title">Call %1$s?</string>
